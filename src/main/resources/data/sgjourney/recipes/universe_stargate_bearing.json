@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"pattern":
+	[
+		"NNN",
+		"RNR",
+		" T "
+	],
+	
+	"key": 
+	{
+		"N": { "tag": "sgjourney:naquadah_copper_alloy" },
+		"R": { "tag": "sgjourney:naquadah_copper_rod" },
+		"T": { "item": "sgjourney:transfer_crystal" }
+		
+	},
+	
+	"result": { "item": "sgjourney:universe_stargate_bearing" }
+}
