@@ -134,6 +134,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	private final StargateType<SG> stargateType;
 	
 	protected boolean stargateCacheRequiresUpdate = true;
+	@Nullable
 	protected SG stargate = null;
 	
 	protected StructureGenEntity.Step generationStep = Step.GENERATED;
@@ -462,7 +463,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	
 	public void removeStargate()
 	{
-		stargate.bypassDisconnectStargate(StargateInfo.Feedback.STARGATE_DESTROYED.withInfo());
+		stargateRun(stargate -> stargate.bypassDisconnectStargate(StargateInfo.Feedback.STARGATE_DESTROYED.withInfo()));
 		stargateRun(stargate -> stargate.controllerCache().clearTwoWays());
 		StargateNetwork.get(level).removeStargate(id9ChevronAddress);
 	}
@@ -698,7 +699,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 		if(isConnected())
 		{
 			if(symbol == 0)
-				return disconnectStargate(StargateInfo.Feedback.CONNECTION_ENDED_BY_DISCONNECT.withInfo());
+				return disconnectStargate(StargateInfo.Feedback.CONNECTION_ENDED_BY_POINT_OF_ORIGIN.withInfo());
 			else
 				return setRecentFeedback(StargateInfo.Feedback.ENCODE_WHEN_CONNECTED.withInfo());
 		}
