@@ -497,6 +497,14 @@ public class BlockEntityList extends SavedData
 		return tag;
 	}
 	
+	public static boolean isReady(Level level)
+	{
+		if(level.isClientSide())
+			throw new RuntimeException("Don't access this client-side!");
+		
+		return isReady(level.getServer());
+	}
+	
 	// This exists to prevent infinite loops that can otherwise occur when the network runs into invalid Stargates/Transporters and attempts to load them
 	public static boolean isReady(MinecraftServer server)
 	{
