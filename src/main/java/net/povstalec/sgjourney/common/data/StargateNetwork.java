@@ -342,6 +342,21 @@ public final class StargateNetwork extends SavedData
 		return null;
 	}
 	
+	/**
+	 * @param clazz Class of the Stargate being searched for
+	 * @param address 9-Chevron Address of the Stargate being searched for
+	 * @return Stargate with the specified 9-Chevron Address or null if none is found
+	 * @throws ClassCastException if the found Stargate is not an instance of the provided class.
+	 */
+	@Nullable
+	public <SG extends Stargate> SG getStargate(Class<SG> clazz, Address address)
+	{
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getStargate(clazz, address);
+		
+		return null;
+	}
+	
 	@Nullable
 	public Stargate getRandomStargate(RandomSource randomSource)
 	{

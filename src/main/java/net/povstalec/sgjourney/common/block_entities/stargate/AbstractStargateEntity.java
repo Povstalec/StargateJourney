@@ -523,7 +523,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 			return null;
 		
 		// Don't fetch Stargates from the Stargate Network on the client-side
-		if(!level.isClientSide() && stargateCacheRequiresUpdate)
+		if(!level.isClientSide() && stargateCacheRequiresUpdate && BlockEntityList.isReady(level))
 			cacheStargate(fetchStargate());
 		
 		return stargate;

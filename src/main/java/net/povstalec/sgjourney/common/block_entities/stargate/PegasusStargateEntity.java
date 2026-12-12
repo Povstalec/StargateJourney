@@ -12,7 +12,7 @@ import net.povstalec.sgjourney.common.compatibility.cctweaked.CCTweakedCompatibi
 import net.povstalec.sgjourney.common.compatibility.cctweaked.SGJourneyPeripheralWrapper;
 import net.povstalec.sgjourney.common.compatibility.cctweaked.peripherals.StargatePeripheral;
 import net.povstalec.sgjourney.common.config.ClientStargateConfig;
-import net.povstalec.sgjourney.common.data.BlockEntityList;
+import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.init.BlockEntityInit;
 import net.povstalec.sgjourney.common.init.StargateInit;
 import net.povstalec.sgjourney.common.sgjourney.*;
@@ -85,7 +85,7 @@ public class PegasusStargateEntity extends StopMotionStargateEntity<PegasusBlock
 		if(level.isClientSide())
 			return new PegasusBlockEntityStargate(getStargateType(), level.getServer(), this);
 		
-		PegasusBlockEntityStargate stargate = BlockEntityList.get(level).getStargate(PegasusBlockEntityStargate.class, this.id9ChevronAddress);
+		PegasusBlockEntityStargate stargate = StargateNetwork.get(level).getStargate(PegasusBlockEntityStargate.class, this.id9ChevronAddress);
 		if(stargate != null)
 			setupAutoCache(stargate.controllerCache());
 		
