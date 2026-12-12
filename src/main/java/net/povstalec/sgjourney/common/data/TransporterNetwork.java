@@ -293,7 +293,10 @@ public final class TransporterNetwork extends SavedData
 	@Nullable
 	public Transporter getTransporter(TransporterID transporterID)
 	{
-		return BlockEntityList.get(server).getTransporter(transporterID);
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getTransporter(transporterID);
+		
+		return null;
 	}
 	
 	//============================================================================================

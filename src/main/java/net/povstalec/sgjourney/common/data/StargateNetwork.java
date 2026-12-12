@@ -336,7 +336,10 @@ public final class StargateNetwork extends SavedData
 	@Nullable
 	public Stargate getStargate(Address address)
 	{
-		return BlockEntityList.get(server).getStargate(address);
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getStargate(address);
+		
+		return null;
 	}
 	
 	@Nullable
