@@ -497,6 +497,14 @@ public class BlockEntityList extends SavedData
 		return tag;
 	}
 	
+	// This exists to prevent infinite loops that can otherwise occur when the network runs into invalid Stargates/Transporters and attempts to load them
+	public static boolean isReady(MinecraftServer server)
+	{
+		DimensionDataStorage storage = server.overworld().getDataStorage();
+		
+		return storage.get((tag) -> load(server, tag), INCORRECT_FILE_NAME) != null;
+	}
+	
 	@Nonnull
 	public static BlockEntityList get(Level level)
 	{
