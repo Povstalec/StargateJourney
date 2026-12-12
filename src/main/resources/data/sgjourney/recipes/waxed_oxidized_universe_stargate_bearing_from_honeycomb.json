@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "redstone",
+	"group": "waxed_universe_stargate_bearing",
+	"ingredients":
+	[
+		{ "item": "sgjourney:oxidized_universe_stargate_bearing" },
+		{ "item": "minecraft:honeycomb" }
+	],
+	"result": { "count": 1, "item": "sgjourney:waxed_oxidized_universe_stargate_bearing" }
+}

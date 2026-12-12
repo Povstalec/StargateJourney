@@ -51,7 +51,7 @@ public abstract class SGJourneyButton extends Button
 	}
 	
 	protected int getYImage(boolean isHovered)
-    {
+	{
 		if(!this.active)
 			return 0;
 		
@@ -64,24 +64,24 @@ public abstract class SGJourneyButton extends Button
 	}
 	
 	@Override
-    public void renderButton(@NotNull PoseStack stack, int mouseX, int mouseY, float partialTick)
-    {
-        Font font = minecraft.font;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
+	public void renderButton(@NotNull PoseStack stack, int mouseX, int mouseY, float partialTick)
+	{
+		Font font = minecraft.font;
+		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShaderTexture(0, texture);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
 		int x = this.getXImage();
-        int y = this.getYImage(this.isHoveredOrFocused());
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        this.blit(stack, this.x, this.y, xOffset + x * this.width, yOffset + y * this.height, this.width, this.height);
-        this.renderBg(stack, minecraft, mouseX, mouseY);
-        int j = getFGColor();
-        drawCenteredString(stack, font, this.getMessage(), this.x + this.width / 2 , this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
-        
-        Screen screen = minecraft.screen;
-        if(screen != null && isHovered(mouseX, mouseY))
-        	screen.renderTooltip(stack, tooltip, mouseX, mouseY);
-     }
+		int y = this.getYImage(this.isHoveredOrFocused());
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.enableDepthTest();
+		this.blit(stack, this.x, this.y, xOffset + x * this.width, yOffset + y * this.height, this.width, this.height);
+		this.renderBg(stack, minecraft, mouseX, mouseY);
+		int j = getFGColor();
+		drawCenteredString(stack, font, this.getMessage(), this.x + this.width / 2 , this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
+		
+		Screen screen = minecraft.screen;
+		if(screen != null && isHovered(mouseX, mouseY))
+			screen.renderTooltip(stack, tooltip, mouseX, mouseY);
+	 }
 }
