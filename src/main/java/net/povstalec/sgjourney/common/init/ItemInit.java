@@ -80,7 +80,7 @@ public class ItemInit
 	public static final RegistryObject<Item> PLASMA_CONVERTER = ITEMS.register("plasma_converter", 
 			() -> new Item(new Item.Properties().fireResistant()));
 	public static final RegistryObject<Item> MATTER_PROJECTOR = ITEMS.register("matter_projector",
-			() -> new Item(new Item.Properties().fireResistant()));
+			() -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
 	
 	public static final RegistryObject<Item> ANCIENT_TRANSPORT_RING = ITEMS.register("ancient_transport_ring",
 			() -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
