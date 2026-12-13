@@ -94,14 +94,14 @@ public class AddressRegion
 		this.galacticAddresses = new LinkedHashMap<>(galacticAddresses);
 	}
 	
-	public AddressRegion(ResourceKey<AddressRegion> addressRegionKey, String name, @Nullable ResourceKey<PointOfOrigin> pointOfOrigin, @Nullable ResourceKey<Symbols> symbols, int symbolPrefix, Address.Immutable extragalacticAddress)
+	public AddressRegion(ResourceKey<AddressRegion> addressRegionKey, String name, @Nullable ResourceKey<PointOfOrigin> pointOfOrigin, @Nullable ResourceKey<Symbols> symbols, int symbolPrefix, Address.Immutable extragalacticAddress, Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galacticAddresses)
 	{
-		this(addressRegionKey, true, name, pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), Map.of());
+		this(addressRegionKey, true, name, pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), galacticAddresses);
 	}
 	
-	public AddressRegion copyTemplateWithKey(ResourceKey<AddressRegion> addressRegionKey, Address.Immutable extragalacticAddress)
+	public AddressRegion copyTemplateWithKey(ResourceKey<AddressRegion> addressRegionKey, Address.Immutable extragalacticAddress, Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galacticAddresses)
 	{
-		return new AddressRegion(addressRegionKey, this.isGenerated, this.name, this.pointOfOrigin, this.symbols, this.symbolPrefix, new Address.Randomizable<>(extragalacticAddress), this.galacticAddresses);
+		return new AddressRegion(addressRegionKey, this.isGenerated, this.name, this.pointOfOrigin, this.symbols, this.symbolPrefix, new Address.Randomizable<>(extragalacticAddress), galacticAddresses);
 	}
 		
 	public ResourceKey<AddressRegion> getResourceKey()
