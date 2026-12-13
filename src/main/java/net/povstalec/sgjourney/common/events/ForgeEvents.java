@@ -111,11 +111,13 @@ public class ForgeEvents
 	{
 		MinecraftServer server = event.getServer();
 		
-		SpaceLocation.registerSpaceLocations(server);
-		PointOfOriginTable.registerPointOfOriginTables(server);
-		
-		StargateNetwork.get(server).updateNetwork();
-		Universe.get(server).assignSpaceLocationsToAddressRegions();
+		if(!StargateNetwork.get(server).updateNetwork()) // Stellar Update assigns Space Locations automatically
+		{
+			SpaceLocation.registerDatapackSpaceLocations(server);
+			PointOfOriginTable.registerPointOfOriginTables(server);
+			
+			Universe.get(server).loadUniverseInfo();
+		}
 		StargateNetwork.get(server).addStargates();
 
 		TransporterNetwork.get(server).updateNetwork();

@@ -1,12 +1,62 @@
 {
 	"variants": 
 	{
-		"facing=up": { "model": "sgjourney:block/universe_stargate_bearing" },
-		"facing=down": { "model": "sgjourney:block/universe_stargate_bearing", "x":  180 },
-		"facing=north": { "model": "sgjourney:block/universe_stargate_bearing", "x":  90 },
-		"facing=south": { "model": "sgjourney:block/universe_stargate_bearing", "x":  90, "y": 180 },
-		"facing=west": { "model": "sgjourney:block/universe_stargate_bearing", "x":  90, "y": 270 },
-		"facing=east": { "model": "sgjourney:block/universe_stargate_bearing", "x":  90, "y": 90 }
+		"half=lower,facing=up,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  90 },
+		"half=lower,facing=down,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  -90 },
+		"half=lower,facing=north,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 180 },
+		"half=lower,facing=south,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom" },
+		"half=lower,facing=west,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 90 },
+		"half=lower,facing=east,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 270 },
+		
+		"half=lower,facing=up,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  90 },
+		"half=lower,facing=down,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  -90 },
+		"half=lower,facing=north,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 180 },
+		"half=lower,facing=south,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom" },
+		"half=lower,facing=west,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 90 },
+		"half=lower,facing=east,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 270 },
+		
+		"half=lower,facing=up,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  90 },
+		"half=lower,facing=down,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  -90 },
+		"half=lower,facing=north,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 180 },
+		"half=lower,facing=south,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom" },
+		"half=lower,facing=west,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 90 },
+		"half=lower,facing=east,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 270 },
+		
+		"half=lower,facing=up,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  90 },
+		"half=lower,facing=down,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "x":  -90 },
+		"half=lower,facing=north,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 180 },
+		"half=lower,facing=south,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom" },
+		"half=lower,facing=west,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 90 },
+		"half=lower,facing=east,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_bottom", "y": 270 },
+		
+		
+		"half=upper,facing=up,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top", "x":  90 },
+		"half=upper,facing=down,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top", "x":  -90 },
+		"half=upper,facing=north,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top", "y": 180 },
+		"half=upper,facing=south,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top" },
+		"half=upper,facing=west,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top", "y": 90 },
+		"half=upper,facing=east,powered=false,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top", "y": 270 },
+		
+		"half=upper,facing=up,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  90 },
+		"half=upper,facing=down,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  -90 },
+		"half=upper,facing=north,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 180 },
+		"half=upper,facing=south,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active" },
+		"half=upper,facing=west,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 90 },
+		"half=upper,facing=east,powered=true,engaged=false": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 270 },
+		
+		"half=upper,facing=up,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  90 },
+		"half=upper,facing=down,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  -90 },
+		"half=upper,facing=north,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 180 },
+		"half=upper,facing=south,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active" },
+		"half=upper,facing=west,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 90 },
+		"half=upper,facing=east,powered=false,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 270 },
+		
+		"half=upper,facing=up,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  90 },
+		"half=upper,facing=down,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "x":  -90 },
+		"half=upper,facing=north,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 180 },
+		"half=upper,facing=south,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active" },
+		"half=upper,facing=west,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 90 },
+		"half=upper,facing=east,powered=true,engaged=true": { "model": "sgjourney:block/universe_stargate_bearing_top_active", "y": 270 }
 	}
 }
 

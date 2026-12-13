@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -43,6 +44,7 @@ import net.povstalec.sgjourney.common.block_entities.tech.EnergyBlockEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.AdvancedCrystalInterfaceEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.BasicInterfaceEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.CrystalInterfaceEntity;
+import net.povstalec.sgjourney.common.blocks.BearingBlock;
 import net.povstalec.sgjourney.common.blocks.stargate.AbstractStargateBaseBlock;
 import net.povstalec.sgjourney.common.blocks.stargate.AbstractStargateBlock;
 import net.povstalec.sgjourney.common.blocks.stargate.shielding.AbstractShieldingBlock;
@@ -132,6 +134,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	private final StargateType<SG> stargateType;
 	
 	protected boolean stargateCacheRequiresUpdate = true;
+	@Nullable
 	protected SG stargate = null;
 	
 	protected StructureGenEntity.Step generationStep = Step.GENERATED;
@@ -460,7 +463,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	
 	public void removeStargate()
 	{
-		stargate.bypassDisconnectStargate(StargateInfo.Feedback.STARGATE_DESTROYED.withInfo());
+		stargateRun(stargate -> stargate.bypassDisconnectStargate(StargateInfo.Feedback.STARGATE_DESTROYED.withInfo()));
 		stargateRun(stargate -> stargate.controllerCache().clearTwoWays());
 		StargateNetwork.get(level).removeStargate(id9ChevronAddress);
 	}
@@ -520,7 +523,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 			return null;
 		
 		// Don't fetch Stargates from the Stargate Network on the client-side
-		if(!level.isClientSide() && stargateCacheRequiresUpdate)
+		if(!level.isClientSide() && stargateCacheRequiresUpdate && BlockEntityList.isReady(level))
 			cacheStargate(fetchStargate());
 		
 		return stargate;
@@ -696,7 +699,7 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 		if(isConnected())
 		{
 			if(symbol == 0)
-				return disconnectStargate(StargateInfo.Feedback.CONNECTION_ENDED_BY_DISCONNECT.withInfo());
+				return disconnectStargate(StargateInfo.Feedback.CONNECTION_ENDED_BY_POINT_OF_ORIGIN.withInfo());
 			else
 				return setRecentFeedback(StargateInfo.Feedback.ENCODE_WHEN_CONNECTED.withInfo());
 		}
@@ -724,6 +727,8 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 		
 		if(sound != StargateInfo.ChevronSound.NONE)
 			chevronSound((short) getAddress().getLength(), sound);
+		
+		updateBearingBlocks();
 		
 		if(direction.isIncoming())
 		{
@@ -1582,7 +1587,30 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	
 	
 	
-    public void updateBasicInterfaceBlocks(@Nullable String eventName, Object... objects)
+    public void updateBearingBlocks()
+	{
+		BlockPos gatePos = this.getBlockPos();
+		BlockState gateState = getBlockState();
+		
+		if(gateState.getBlock() instanceof AbstractStargateBaseBlock stargateBlock)
+		{
+			for(StargatePart part : stargateBlock.getParts())
+			{
+				BlockPos ringPos = part.getRingPos(gatePos, gateState.getValue(AbstractStargateBlock.FACING), gateState.getValue(AbstractStargateBlock.ORIENTATION));
+				
+				for(Direction direction : Direction.values())
+				{
+					BlockPos pos = ringPos.relative(direction);
+					BlockState state = level.getBlockState(pos);
+					
+					if(state.getBlock() instanceof BearingBlock bearingBlock && state.getValue(BearingBlock.HALF) == DoubleBlockHalf.UPPER)
+						bearingBlock.engageBearing(state, level, pos);
+				}
+			}
+		}
+	}
+	
+	public void updateBasicInterfaceBlocks(@Nullable String eventName, Object... objects)
     {
     	BlockPos gatePos = this.getBlockPos();
 		BlockState gateState = getBlockState();

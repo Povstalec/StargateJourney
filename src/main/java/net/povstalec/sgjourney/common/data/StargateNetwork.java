@@ -1,14 +1,5 @@
 package net.povstalec.sgjourney.common.data;
 
-import java.util.*;
-import java.util.Map.Entry;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -24,6 +15,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.stargate.Stargate;
 import net.povstalec.sgjourney.common.block_entities.stargate.AbstractStargateEntity;
 import net.povstalec.sgjourney.common.capabilities.SGJourneyEnergy;
 import net.povstalec.sgjourney.common.config.CommonGenerationConfig;
@@ -33,8 +25,15 @@ import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
 import net.povstalec.sgjourney.common.init.TagInit;
 import net.povstalec.sgjourney.common.sgjourney.*;
 import net.povstalec.sgjourney.common.sgjourney.stargate.SGJourneyBlockEntityStargate;
-import net.povstalec.sgjourney.api.stargate.Stargate;
 import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.*;
+import java.util.Map.Entry;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class StargateNetwork extends SavedData
 {
@@ -46,7 +45,7 @@ public final class StargateNetwork extends SavedData
 	private static final String CONNECTIONS = "Connections";
 
 	// Should increment every time there's a significant change done to the Stargate Network or the way Stargates work
-	private static final int UPDATE_VERSION = 22;
+	private static final int UPDATE_VERSION = 23;
 	
 	private MinecraftServer server;
 	private final Map<ResourceKey<Level>, List<Stargate>> dimensionStargates = new HashMap<>();
@@ -83,19 +82,20 @@ public final class StargateNetwork extends SavedData
 		this.version = UPDATE_VERSION;
 	}
 	
-	public void updateNetwork()
+	public boolean updateNetwork()
 	{
 		oldVersion = getVersion();
 		
 		if(getVersion() == UPDATE_VERSION)
 		{
 			StargateJourney.LOGGER.debug("Stargate Network is up to date (Version: {})", version);
-			return;
+			return false;
 		}
 		
 		StargateJourney.LOGGER.debug("Detected an incompatible Stargate Network version (Version: {}) - updating to version {}", getVersion(), UPDATE_VERSION);
 		
 		stellarUpdate();
+		return true;
 	}
 	
 	public void eraseNetwork()
@@ -336,7 +336,25 @@ public final class StargateNetwork extends SavedData
 	@Nullable
 	public Stargate getStargate(Address address)
 	{
-		return BlockEntityList.get(server).getStargate(address);
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getStargate(address);
+		
+		return null;
+	}
+	
+	/**
+	 * @param clazz Class of the Stargate being searched for
+	 * @param address 9-Chevron Address of the Stargate being searched for
+	 * @return Stargate with the specified 9-Chevron Address or null if none is found
+	 * @throws ClassCastException if the found Stargate is not an instance of the provided class.
+	 */
+	@Nullable
+	public <SG extends Stargate> SG getStargate(Class<SG> clazz, Address address)
+	{
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getStargate(clazz, address);
+		
+		return null;
 	}
 	
 	@Nullable

@@ -46,6 +46,15 @@ public class TabInit
 					{
 						output.accept(BlockInit.UNIVERSE_STARGATE_CHEVRON.get());
 						
+						output.accept(BlockInit.UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.EXPOSED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WEATHERED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.OXIDIZED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_EXPOSED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_WEATHERED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_OXIDIZED_UNIVERSE_STARGATE_BEARING.get());
+						
 						output.accept(AncientTransportRingsBlock.transportRingsItemSetup());
 						output.accept(GoauldTransportRingsBlock.transportRingsItemSetup());
 						output.accept(GoauldRingPanelBlock.ringPanelItemSetup());
@@ -354,6 +363,15 @@ public class TabInit
 						//output.accept(ItemInit.LIQUID_NAQUADAH_REACTOR_CORE.get());
 						
 						output.accept(BlockInit.UNIVERSE_STARGATE_CHEVRON.get());
+						
+						output.accept(BlockInit.UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.EXPOSED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WEATHERED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.OXIDIZED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_EXPOSED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_WEATHERED_UNIVERSE_STARGATE_BEARING.get());
+						output.accept(BlockInit.WAXED_OXIDIZED_UNIVERSE_STARGATE_BEARING.get());
 						
 						output.accept(BlockInit.BASIC_INTERFACE.get());
 						output.accept(BlockInit.CRYSTAL_INTERFACE.get());

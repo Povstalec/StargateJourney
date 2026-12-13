@@ -1,11 +1,5 @@
 package net.povstalec.sgjourney.common.data;
 
-import java.util.*;
-import java.util.function.Predicate;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -13,14 +7,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
 import net.povstalec.sgjourney.common.capabilities.SGJourneyEnergy;
 import net.povstalec.sgjourney.common.config.StargateJourneyConfig;
 import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
-import net.povstalec.sgjourney.common.sgjourney.*;
+import net.povstalec.sgjourney.common.sgjourney.AddressRegion;
+import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
+import net.povstalec.sgjourney.common.sgjourney.TransporterID;
+import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 import net.povstalec.sgjourney.common.sgjourney.transporter.SGJourneyBlockEntityTransporter;
-import net.povstalec.sgjourney.api.transporter.Transporter;
 import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * Dimension - Frequency - Rings
@@ -75,19 +77,20 @@ public final class TransporterNetwork extends SavedData
 		return this.oldVersion == this.version;
 	}
 	
-	public void updateNetwork()
+	public boolean updateNetwork()
 	{
 		oldVersion = getVersion();
 		
 		if(getVersion() == UPDATE_VERSION)
 		{
 			StargateJourney.LOGGER.info("Transporter Network is up to date (Version: {})", version);
-			return;
+			return false;
 		}
 		
 		StargateJourney.LOGGER.info("Detected an incompatible Transporter Network version (Version: {}) - updating to version {}", getVersion(), UPDATE_VERSION);
 		
 		reloadNetwork();
+		return true;
 	}
 	
 	public void reloadNetwork()
@@ -290,7 +293,10 @@ public final class TransporterNetwork extends SavedData
 	@Nullable
 	public Transporter getTransporter(TransporterID transporterID)
 	{
-		return BlockEntityList.get(server).getTransporter(transporterID);
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getTransporter(transporterID);
+		
+		return null;
 	}
 	
 	//============================================================================================

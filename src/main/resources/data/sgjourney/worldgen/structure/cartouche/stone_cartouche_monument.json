@@ -29,5 +29,6 @@
 			[]
 		}
 	},
-	"terrain_adaptation": "none"
+	"terrain_adaptation": "none",
+	"common_stargates": true
 }
