@@ -13,6 +13,7 @@ import net.povstalec.sgjourney.common.compatibility.cctweaked.CCTweakedCompatibi
 import net.povstalec.sgjourney.common.compatibility.cctweaked.SGJourneyPeripheralWrapper;
 import net.povstalec.sgjourney.common.compatibility.cctweaked.peripherals.StargatePeripheral;
 import net.povstalec.sgjourney.common.data.BlockEntityList;
+import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.init.BlockEntityInit;
 import net.povstalec.sgjourney.common.init.StargateInit;
 import net.povstalec.sgjourney.common.sgjourney.PointOfOrigin;
@@ -91,7 +92,7 @@ public class ClassicStargateEntity extends RotatingStargateEntity<ClassicBlockEn
 		if(level.isClientSide())
 			return new ClassicBlockEntityStargate(getStargateType(), level.getServer(), this);
 		
-		ClassicBlockEntityStargate stargate = BlockEntityList.get(level).getStargate(ClassicBlockEntityStargate.class, this.id9ChevronAddress);
+		ClassicBlockEntityStargate stargate = StargateNetwork.get(level).getStargate(ClassicBlockEntityStargate.class, this.id9ChevronAddress);
 		if(stargate != null)
 			setupAutoCache(stargate.controllerCache());
 		

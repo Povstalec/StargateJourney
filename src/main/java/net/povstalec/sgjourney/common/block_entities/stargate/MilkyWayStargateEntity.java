@@ -16,7 +16,7 @@ import net.povstalec.sgjourney.common.compatibility.cctweaked.CCTweakedCompatibi
 import net.povstalec.sgjourney.common.compatibility.cctweaked.SGJourneyPeripheralWrapper;
 import net.povstalec.sgjourney.common.compatibility.cctweaked.peripherals.StargatePeripheral;
 import net.povstalec.sgjourney.common.config.ClientStargateConfig;
-import net.povstalec.sgjourney.common.data.BlockEntityList;
+import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.init.BlockEntityInit;
 import net.povstalec.sgjourney.common.init.StargateInit;
 import net.povstalec.sgjourney.common.packets.ClientBoundSoundPackets;
@@ -116,7 +116,7 @@ public class MilkyWayStargateEntity extends RotatingStargateEntity<MilkyWayBlock
 		if(level.isClientSide())
 			return new MilkyWayBlockEntityStargate(getStargateType(), level.getServer(), this);
 		
-		MilkyWayBlockEntityStargate stargate = BlockEntityList.get(level).getStargate(MilkyWayBlockEntityStargate.class, this.id9ChevronAddress);
+		MilkyWayBlockEntityStargate stargate = StargateNetwork.get(level).getStargate(MilkyWayBlockEntityStargate.class, this.id9ChevronAddress);
 		if(stargate != null)
 			setupAutoCache(stargate.controllerCache());
 		

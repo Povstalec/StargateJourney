@@ -89,6 +89,10 @@ public interface SGJourneyWeatheringBlock extends ChangeOverTimeBlock<SGJourneyW
 				.put(BlockInit.NAQUADAH_COPPER_PILLAR.get(), BlockInit.EXPOSED_NAQUADAH_COPPER_PILLAR.get())
 				.put(BlockInit.EXPOSED_NAQUADAH_COPPER_PILLAR.get(), BlockInit.WEATHERED_NAQUADAH_COPPER_PILLAR.get())
 				.put(BlockInit.WEATHERED_NAQUADAH_COPPER_PILLAR.get(), BlockInit.OXIDIZED_NAQUADAH_COPPER_PILLAR.get())
+			
+				.put(BlockInit.UNIVERSE_STARGATE_BEARING.get(), BlockInit.EXPOSED_UNIVERSE_STARGATE_BEARING.get())
+				.put(BlockInit.EXPOSED_UNIVERSE_STARGATE_BEARING.get(), BlockInit.WEATHERED_UNIVERSE_STARGATE_BEARING.get())
+				.put(BlockInit.WEATHERED_UNIVERSE_STARGATE_BEARING.get(), BlockInit.OXIDIZED_UNIVERSE_STARGATE_BEARING.get())
 				.build();
 	});
 	Supplier<BiMap<Block, Block>> PREVIOUS_BY_BLOCK = Suppliers.memoize(() -> NEXT_BY_BLOCK.get().inverse());
@@ -170,6 +174,11 @@ public interface SGJourneyWeatheringBlock extends ChangeOverTimeBlock<SGJourneyW
 				.put(BlockInit.EXPOSED_NAQUADAH_COPPER_PILLAR.get(), BlockInit.WAXED_EXPOSED_NAQUADAH_COPPER_PILLAR.get())
 				.put(BlockInit.WEATHERED_NAQUADAH_COPPER_PILLAR.get(), BlockInit.WAXED_WEATHERED_NAQUADAH_COPPER_PILLAR.get())
 				.put(BlockInit.OXIDIZED_NAQUADAH_COPPER_PILLAR.get(), BlockInit.WAXED_OXIDIZED_NAQUADAH_COPPER_PILLAR.get())
+			
+				.put(BlockInit.UNIVERSE_STARGATE_BEARING.get(), BlockInit.WAXED_UNIVERSE_STARGATE_BEARING.get())
+				.put(BlockInit.EXPOSED_UNIVERSE_STARGATE_BEARING.get(), BlockInit.WAXED_EXPOSED_UNIVERSE_STARGATE_BEARING.get())
+				.put(BlockInit.WEATHERED_UNIVERSE_STARGATE_BEARING.get(), BlockInit.WAXED_WEATHERED_UNIVERSE_STARGATE_BEARING.get())
+				.put(BlockInit.OXIDIZED_UNIVERSE_STARGATE_BEARING.get(), BlockInit.WAXED_OXIDIZED_UNIVERSE_STARGATE_BEARING.get())
 				.build();
 	});
 	Supplier<BiMap<Block, Block>> WAX_OFF_BY_BLOCK = Suppliers.memoize(() -> WAXABLES.get().inverse());
@@ -249,7 +258,7 @@ public interface SGJourneyWeatheringBlock extends ChangeOverTimeBlock<SGJourneyW
 				
 				if(!player.isCreative())
 					stack.shrink(1);
-				level.setBlock(pos, waxedState.get(), 11);
+				level.setBlock(pos, waxedState.get(), Block.UPDATE_ALL_IMMEDIATE);
 				level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, waxedState.get()));
 				level.levelEvent(player, 3003, pos, 0);
 				return true;

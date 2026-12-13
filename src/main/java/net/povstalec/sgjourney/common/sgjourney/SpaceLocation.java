@@ -208,9 +208,11 @@ public class SpaceLocation
 	public void setAddressRegion(AddressRegion addressRegion)
 	{
 		if(addressRegion != null)
+		{
 			addressRegion.addSpaceLocation(this);
-		this.addressRegionKey = addressRegion.getResourceKey();
-		this.addressRegion = addressRegion;
+			this.addressRegionKey = addressRegion.getResourceKey();
+			this.addressRegion = addressRegion;
+		}
 	}
 	
 	@Nullable
@@ -395,48 +397,53 @@ public class SpaceLocation
         }
     }
 
-    private static SpaceLocation createFromTemplate(SpaceLocation template, MinecraftServer server, ResourceKey<Level> dimension)
+    public static SpaceLocation createFromTemplate(SpaceLocation template, MinecraftServer server, ResourceKey<Level> dimension)
     {
         Objects.requireNonNull(template.templateInfo, "TemplateInfo cannot be null for SpaceLocation template!");
         // Create a new Space Location based on an existing template
         SpaceLocation spaceLocation = template.copyWithoutTemplateInfo();
-        // Generate a new Address Region for the Space Location
-        if (template.templateInfo.generateAddressRegion && Universe.get(server).generateRandomAddressRegions())
-        {
-            AddressRegion region = generateAddressRegion(template.templateInfo, server, dimension);
-            spaceLocation.setAddressRegion(region);
-        }
-        // Assign Space Location to an existing Address Region
-        else if (spaceLocation.addressRegionKey != null)
-        {
-            AddressRegion addressRegion = Universe.get(server).getAddressRegionFromKey(spaceLocation.addressRegionKey);
-            if (addressRegion != null)
-                spaceLocation.setAddressRegion(addressRegion);
-            else
-                StargateJourney.LOGGER.error("Could not assign Space Location {} to Address Region {} because it is not a registered Address Region", dimension.location(), spaceLocation.addressRegionKey.location());
-        }
+		
+		Universe universe = Universe.get(server);
+		// Generate a new Address Region for the Space Location
+		if(template.templateInfo.generateAddressRegion && universe.generateRandomAddressRegions())
+		{
+			spaceLocation.setAddressRegion(generateAddressRegion(template.templateInfo, server, dimension));
+			universe.setDirty();
+		}
+		// Assign Space Location to an existing Address Region
+		else if(spaceLocation.addressRegionKey != null)
+		{
+			AddressRegion foundRegion = universe.getAddressRegionFromKey(spaceLocation.addressRegionKey);
+			if(foundRegion != null)
+				spaceLocation.setAddressRegion(foundRegion);
+			else
+				StargateJourney.LOGGER.error("Could not assign Space Location {} to Address Region {} because it is not a registered Address Region", dimension.location(), spaceLocation.addressRegionKey.location());
+			universe.setDirty();
+		}
+		
         return spaceLocation;
     }
+	
+	public static SpaceLocation createNewDefaultSpaceLocation(MinecraftServer server, ResourceKey<Level> dimension)
+	{
+		Universe universe = Universe.get(server);
+		SpaceLocation spaceLocation = defaultSpaceLocation(dimension);
+		
+		spaceLocation.setAddressRegion(universe.generateNewAddressRegion(dimension, Universe.get(server).getGalaxiesWithGeneratedRegions()));
+		
+		universe.setDirty();
+		return spaceLocation;
+	}
 	
 	public static SpaceLocation createNewSpaceLocation(MinecraftServer server, ResourceKey<Level> dimension)
 	{
 		// Try finding a template for this Space Location
         SpaceLocation template = findSpaceLocationTemplate(dimension);
 		
-		SpaceLocation spaceLocation;
-        if (template != null)
-        {
-            spaceLocation = createFromTemplate(template, server, dimension);
-		}
-		else
-		{
-			// Create a default Space Location
-			spaceLocation = defaultSpaceLocation(dimension);
-			AddressRegion addressRegion = Universe.get(server).generateNewAddressRegion(dimension, Universe.get(server).getGalaxiesWithGeneratedRegions());
-			spaceLocation.setAddressRegion(addressRegion);
-		}
-		
-		return spaceLocation;
+        if(template != null) // Template found, create a Space Location based on the template
+            return createFromTemplate(template, server, dimension);
+		else // No template found, create a default Space Location
+			return createNewDefaultSpaceLocation(server, dimension);
 	}
 	
 	public static void clear()
@@ -512,7 +519,7 @@ public class SpaceLocation
 		addSpaceLocation(dimension, spaceLocation);
 	}
 	
-	public static void registerSpaceLocations(MinecraftServer server)
+	public static void registerDatapackSpaceLocations(MinecraftServer server)
 	{
 		final RegistryAccess registries = server.registryAccess();
 		final Registry<SpaceLocation> spaceLocationRegistry = registries.registryOrThrow(SpaceLocation.REGISTRY_KEY);

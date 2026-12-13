@@ -1,0 +1,146 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"ambientocclusion": false,
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "sgjourney:block/universe_stargate_bearing_active",
+		"particle": "sgjourney:block/universe_stargate_bearing_active"
+	},
+	"elements": [
+		{
+			"name": "bulb",
+			"from": [6, 6, 12],
+			"to": [10, 10, 16],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 14]},
+			"faces": {
+				"north": {"uv": [2, 9, 3, 10], "rotation": 180, "texture": "#0"},
+				"east": {"uv": [2, 10, 3, 11], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [1, 9, 2, 10], "texture": "#0"},
+				"west": {"uv": [0, 10, 1, 11], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [3, 10, 4, 11], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [1, 10, 2, 11], "texture": "#0"}
+			}
+		},
+		{
+			"from": [6, 6, 0],
+			"to": [10, 10, 10],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 5]},
+			"faces": {
+				"north": {"uv": [2, 5.5, 3, 6.5], "rotation": 180, "texture": "#0"},
+				"east": {"uv": [2, 6.5, 3, 9], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [1, 5.5, 2, 6.5], "texture": "#0"},
+				"west": {"uv": [0, 6.5, 1, 9], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [3, 6.5, 4, 9], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [1, 6.5, 2, 9], "texture": "#0"}
+			}
+		},
+		{
+			"from": [7, 7, 10],
+			"to": [9, 9, 12],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 11]},
+			"faces": {
+				"north": {"uv": [5, 5.5, 5.5, 6], "rotation": 180, "texture": "#0"},
+				"east": {"uv": [5, 6, 5.5, 6.5], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [4.5, 5.5, 5, 6], "texture": "#0"},
+				"west": {"uv": [4, 6, 4.5, 6.5], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [5.5, 6, 6, 6.5], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [4.5, 6, 5, 6.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "diagonal_strut",
+			"from": [7.5, -3, 1],
+			"to": [8.5, -2, 10],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [8, -2, -14]},
+			"faces": {
+				"north": {"uv": [6.5, 5.5, 6.75, 5.75], "rotation": 180, "texture": "#0"},
+				"east": {"uv": [6.5, 5.75, 6.75, 8], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [6.25, 5.5, 6.5, 5.75], "texture": "#0"},
+				"west": {"uv": [6, 5.75, 6.25, 8], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [6.75, 5.75, 7, 8], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [6.25, 5.75, 6.5, 8], "texture": "#0"}
+			}
+		},
+		{
+			"name": "diagonal_strut",
+			"from": [18, 7.5, 1],
+			"to": [19, 8.5, 10],
+			"rotation": {"angle": -22.5, "axis": "y", "origin": [18, 8, -14]},
+			"faces": {
+				"north": {"uv": [6.5, 5.5, 6.75, 5.75], "rotation": 270, "texture": "#0"},
+				"east": {"uv": [6.25, 5.75, 6.5, 8], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [6.25, 5.5, 6.5, 5.75], "rotation": 270, "texture": "#0"},
+				"west": {"uv": [6.75, 5.75, 7, 8], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [6.5, 5.75, 6.75, 8], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [6, 5.75, 6.25, 8], "texture": "#0"}
+			}
+		},
+		{
+			"name": "diagonal_strut",
+			"from": [7.5, 18, 1],
+			"to": [8.5, 19, 10],
+			"rotation": {"angle": 22.5, "axis": "x", "origin": [8, 18, -14]},
+			"faces": {
+				"north": {"uv": [6.5, 5.5, 6.75, 5.75], "texture": "#0"},
+				"east": {"uv": [6, 5.75, 6.25, 8], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [6.25, 5.5, 6.5, 5.75], "rotation": 180, "texture": "#0"},
+				"west": {"uv": [6.5, 5.75, 6.75, 8], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [6.25, 5.75, 6.5, 8], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [6.75, 5.75, 7, 8], "texture": "#0"}
+			}
+		},
+		{
+			"name": "diagonal_strut",
+			"from": [-3, 7.5, 1],
+			"to": [-2, 8.5, 10],
+			"rotation": {"angle": 22.5, "axis": "y", "origin": [-2, 8, -14]},
+			"faces": {
+				"north": {"uv": [6.5, 5.5, 6.75, 5.75], "rotation": 90, "texture": "#0"},
+				"east": {"uv": [6.75, 5.75, 7, 8], "rotation": 270, "texture": "#0"},
+				"south": {"uv": [6.25, 5.5, 6.5, 5.75], "rotation": 90, "texture": "#0"},
+				"west": {"uv": [6.25, 5.75, 6.5, 8], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [6, 5.75, 6.25, 8], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [6.5, 5.75, 6.75, 8], "texture": "#0"}
+			}
+		}
+	],
+	"groups": [
+		0,
+		{
+			"name": "tower",
+			"origin": [7, 0, 7],
+			"scope": 0,
+			"color": 0,
+			"children": [1, 2]
+		},
+		{
+			"name": "strut_north",
+			"origin": [7, 0, 7],
+			"scope": 0,
+			"color": 0,
+			"children": [3]
+		},
+		{
+			"name": "strut_east",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [4]
+		},
+		{
+			"name": "strut_south",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [5]
+		},
+		{
+			"name": "strut_west",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [6]
+		}
+	]
+}

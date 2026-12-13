@@ -16,6 +16,15 @@
 		
 		"sgjourney:universe_stargate_chevron",
 		
+		"sgjourney:universe_stargate_bearing",
+		"sgjourney:exposed_universe_stargate_bearing",
+		"sgjourney:weathered_universe_stargate_bearing",
+		"sgjourney:oxidized_universe_stargate_bearing",
+		"sgjourney:waxed_universe_stargate_bearing",
+		"sgjourney:waxed_exposed_universe_stargate_bearing",
+		"sgjourney:waxed_weathered_universe_stargate_bearing",
+		"sgjourney:waxed_oxidized_universe_stargate_bearing",
+		
 		"sgjourney:milky_way_stargate",
 		"sgjourney:milky_way_ring",
 		"sgjourney:milky_way_shielding",

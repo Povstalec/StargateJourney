@@ -67,16 +67,22 @@ public class Universe extends SavedData
 	public void generateUniverseInfo()
 	{
 		registerGalaxies();
-		SpaceLocation.registerSpaceLocations(server);
 		
+		SpaceLocation.registerDatapackSpaceLocations(server);
 		PointOfOriginTable.registerPointOfOriginTables(server);
 		
 		registerAddressRegionsFromDataPacks();
 		generateAndRegisterSpaceLocationsAndAddressRegions();
 		
-		assignSpaceLocationsToAddressRegions();
+		loadUniverseInfo();
 		
 		this.setDirty();
+	}
+	
+	public void loadUniverseInfo()
+	{
+		assignSpaceLocationsToAddressRegions();
+		assignAddressRegionsToGalaxies();
 	}
 	
 	public void eraseUniverseInfo()
@@ -173,13 +179,21 @@ public class Universe extends SavedData
 	//***************************************Space Location***************************************
 	//============================================================================================
 	
-	public void assignSpaceLocationsToAddressRegions()
+	private void assignSpaceLocationsToAddressRegions()
 	{
 		SpaceLocation.getDimensionSpaceLocations().forEach((dimension, spaceLocation) ->
 		{
-			AddressRegion addressRegion = this.addressRegionKeys.get(spaceLocation.getAddressRegionKey());
-			if(addressRegion != null)
-				spaceLocation.setAddressRegion(addressRegion);
+			ResourceKey<AddressRegion> addressRegionKey = spaceLocation.getAddressRegionKey();
+			if(addressRegionKey != null) // Assign Space Location to an Address Region
+			{
+				AddressRegion addressRegion = this.addressRegionKeys.get(addressRegionKey);
+				if(addressRegion != null)
+					// Assign Space Location to an Address Region in case it isn't assigned yet (can be assigned from Address Region deserialization)
+					spaceLocation.setAddressRegion(addressRegion);
+				else
+					StargateJourney.LOGGER.error("Could not assign Space Location {} to Address Region {}, because the Address Region could not be found",
+						dimension.location(), addressRegionKey.location());
+			}
 		});
 		
 		this.setDirty();
@@ -255,11 +269,11 @@ public class Universe extends SavedData
 		else
 			extragalacticAddress = templateRegion.extragalacticAddress.address();
 		
-		AddressRegion addressRegion = templateRegion.copyTemplateWithKey(addressRegionKey, extragalacticAddress);
+		AddressRegion addressRegion = templateRegion.copyTemplateWithKey(addressRegionKey, extragalacticAddress, Map.of());
 		if(addAddressRegion(extragalacticAddress, addressRegion))
 		{
 			// Cycle through all Galaxies this Address Region should be in and add it to each one
-			for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyAndAddress : addressRegion.galacticAddresses.entrySet())
+			for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyAndAddress : templateRegion.galacticAddresses.entrySet())
 			{
 				Galaxy galaxy = this.galaxyKeys.get(galaxyAndAddress.getKey());
 				
@@ -302,7 +316,7 @@ public class Universe extends SavedData
 		Address.Immutable extragalacticAddress = generateExtragalacticAddress(symbolPrefix, addressSeed);
 		
 		// Create Address Region
-		AddressRegion addressRegion = new AddressRegion(designationToResourceKey(systemName), systemName, Galaxy.randomOrDefaultPointOfOrigin(galaxy, randomSource), Galaxy.getOrDefaultSymbols(galaxy), symbolPrefix, extragalacticAddress);
+		AddressRegion addressRegion = new AddressRegion(designationToResourceKey(systemName), systemName, Galaxy.randomOrDefaultPointOfOrigin(galaxy, randomSource), Galaxy.getOrDefaultSymbols(galaxy), symbolPrefix, extragalacticAddress, Map.of());
 		
 		// Try assigning Address Region to a Galaxy
 		if(addAddressRegion(extragalacticAddress, addressRegion) && galaxy != null)
@@ -314,7 +328,29 @@ public class Universe extends SavedData
 			galaxy.addAddressRegion(galacticAddress, addressRegion);
 		}
 		
+		this.setDirty();
 		return addressRegion;
+	}
+	
+	private void assignAddressRegionsToGalaxies()
+	{
+		for(Map.Entry<ResourceKey<AddressRegion>, AddressRegion> entry : addressRegionKeys.entrySet())
+		{
+			AddressRegion addressRegion = entry.getValue();
+			// Cycle through all Galaxies this Address Region should be in and add it to each one
+			for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyAndAddress : addressRegion.galacticAddresses.entrySet())
+			{
+				Galaxy galaxy = this.galaxyKeys.get(galaxyAndAddress.getKey());
+				
+				if(galaxy != null)
+					galaxy.addAddressRegion(galaxyAndAddress.getValue().address(), addressRegion);
+				else
+					StargateJourney.LOGGER.error("Could not assign Address Region {} to Galaxy {}, because the Galaxy could not be found",
+						entry.getKey().location(), galaxyAndAddress.getKey().location());
+			}
+		}
+		
+		this.setDirty();
 	}
 	
 	public static String generateDesignation(long seed)
@@ -647,7 +683,8 @@ public class Universe extends SavedData
 		{
 			AddressRegion addressRegion = AddressRegion.deserialize(server, tag.getCompound(addressRegionString));
 			
-			if(!addressRegion.isGenerated) // Don't use the generated Address Regions, since they need to be recreated anyway, they're only saved for easier debugging
+			// Don't use generated Address Regions with no Space Locations assigned to them
+			if(!addressRegion.getSpaceLocations().isEmpty() || !addressRegion.isGenerated)
 			{
 				this.addressRegions.put(addressRegion.getExtragalacticAddress(), addressRegion);
 				this.addressRegionKeys.put(addressRegion.getResourceKey(), addressRegion);
