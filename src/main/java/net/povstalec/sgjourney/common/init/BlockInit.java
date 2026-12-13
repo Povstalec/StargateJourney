@@ -873,7 +873,7 @@ public class BlockInit
 	
 	private static <T extends Block>RegistryObject<Item> registerInterfaceBlockItem(String name, RegistryObject<T> block, EnergyBlockItem.CapacityGetter getter, Rarity rarity, CreativeModeTab tab)
 	{
-		return ItemInit.ITEMS.register(name, () -> new InterfaceBlockItem(block.get(), new Item.Properties().rarity(rarity).stacksTo(1), getter));
+		return ItemInit.ITEMS.register(name, () -> new InterfaceBlockItem(block.get(), new Item.Properties().rarity(rarity).stacksTo(1).tab(TabInit.STARGATE_STUFF), getter));
 	}
 	
 	private static <T extends Block>RegistryObject<Item> registerBearingBlockItem(String name, RegistryObject<T> block, Rarity rarity, int stacksTo)
