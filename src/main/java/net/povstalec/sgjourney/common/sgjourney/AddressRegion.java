@@ -13,6 +13,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.ForgeRegistryEntry;
 import net.povstalec.sgjourney.StargateJourney;
 import net.povstalec.sgjourney.common.data.Universe;
@@ -96,14 +97,14 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 		this.galacticAddresses = new LinkedHashMap<>(galacticAddresses);
 	}
 	
-	public AddressRegion(ResourceKey<AddressRegion> addressRegionKey, String name, @Nullable ResourceKey<PointOfOrigin> pointOfOrigin, @Nullable ResourceKey<Symbols> symbols, int symbolPrefix, Address.Immutable extragalacticAddress)
+	public AddressRegion(ResourceKey<AddressRegion> addressRegionKey, String name, @Nullable ResourceKey<PointOfOrigin> pointOfOrigin, @Nullable ResourceKey<Symbols> symbols, int symbolPrefix, Address.Immutable extragalacticAddress, Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galacticAddresses)
 	{
-		this(addressRegionKey, true, name, pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), Map.of());
+		this(addressRegionKey, true, name, pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), galacticAddresses);
 	}
 	
-	public AddressRegion copyTemplateWithKey(ResourceKey<AddressRegion> addressRegionKey, Address.Immutable extragalacticAddress)
+	public AddressRegion copyTemplateWithKey(ResourceKey<AddressRegion> addressRegionKey, Address.Immutable extragalacticAddress, Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galacticAddresses)
 	{
-		return new AddressRegion(addressRegionKey, this.isGenerated, this.name, this.pointOfOrigin, this.symbols, this.symbolPrefix, new Address.Randomizable<>(extragalacticAddress), this.galacticAddresses);
+		return new AddressRegion(addressRegionKey, this.isGenerated, this.name, this.pointOfOrigin, this.symbols, this.symbolPrefix, new Address.Randomizable<>(extragalacticAddress), galacticAddresses);
 	}
 		
 	public ResourceKey<AddressRegion> getResourceKey()
@@ -148,7 +149,8 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 	
 	public void addSpaceLocation(SpaceLocation spaceLocation)
 	{
-		spaceLocations.add(spaceLocation);
+		if(!spaceLocations.contains(spaceLocation))
+			spaceLocations.add(spaceLocation);
 	}
 	
 	public Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> getGalacticAddresses()
@@ -156,9 +158,13 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 		return this.galacticAddresses;
 	}
 	
-	public void addToGalaxy(Galaxy galaxy, Address.Immutable address)
+	public boolean addToGalaxy(Galaxy galaxy, Address.Immutable address)
 	{
+		if(this.galacticAddresses.containsKey(galaxy.getResourceKey()))
+			return false;
+		
 		this.galacticAddresses.put(galaxy.getResourceKey(), new Address.Randomizable<>(address));
+		return true;
 	}
 	
 	@Nullable
@@ -256,6 +262,7 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 		
 		addressRegionTag.putInt(SYMBOL_PREFIX, this.symbolPrefix);
 		
+		// Serialize Space Location names
 		ListTag spaceLocationsTag = new ListTag();
 		for(SpaceLocation spaceLocation : this.spaceLocations)
 		{
@@ -264,6 +271,14 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 		addressRegionTag.put(SPACE_LOCATIONS, spaceLocationsTag);
 		
 		getExtragalacticAddress().saveToCompoundTag(addressRegionTag, EXTRAGALACTIC_ADDRESS);
+		
+		// Serialize Galactic Addresses
+		CompoundTag galacticAddressesTag = new CompoundTag();
+		for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyEntry : galacticAddresses.entrySet())
+		{
+			galaxyEntry.getValue().address().saveToCompoundTag(galacticAddressesTag, galaxyEntry.getKey().location().toString());
+		}
+		addressRegionTag.put(GALACTIC_ADDRESSES, galacticAddressesTag);
 		
 		return addressRegionTag;
 	}
@@ -280,13 +295,46 @@ public class AddressRegion extends ForgeRegistryEntry<AddressRegion>
 		int symbolPrefix = addressRegionTag.getInt(SYMBOL_PREFIX);
 		Address.Immutable extragalacticAddress = new Address.Immutable(addressRegionTag.getIntArray(EXTRAGALACTIC_ADDRESS));
 		
-		AddressRegion addressRegion = new AddressRegion(Conversion.locationToAddressRegionKey(location), isGenerated, translationName, pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), Map.of());
+		// Add Galactic Addresses
+		Map<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galacticAddresses = new LinkedHashMap<>();
+		CompoundTag galacticAddressesTag = addressRegionTag.getCompound(GALACTIC_ADDRESSES);
+		for(String key : galacticAddressesTag.getAllKeys())
+		{
+			ResourceKey<Galaxy> galaxyKey = Conversion.stringToGalaxyKey(key);
+			if(galaxyKey != null)
+				galacticAddresses.put(galaxyKey, new Address.Randomizable<>(new Address.Immutable(galacticAddressesTag.getIntArray(key))));
+		}
+		
+		AddressRegion addressRegion = new AddressRegion(Conversion.locationToAddressRegionKey(location), isGenerated, translationName,
+			pointOfOrigin, symbols, symbolPrefix, new Address.Randomizable<>(extragalacticAddress), galacticAddresses);
 		
 		// Add Space Locations
-		ListTag spaceLocationsTag = addressRegionTag.getList(SPACE_LOCATIONS, StringTag.TAG_END);
+		ListTag spaceLocationsTag = addressRegionTag.getList(SPACE_LOCATIONS, StringTag.TAG_STRING);
 		for(Tag tag : spaceLocationsTag)
 		{
-			SpaceLocation.fromDimension(server, Conversion.stringToDimension(tag.toString())).setAddressRegion(addressRegion);
+			ResourceKey<Level> dimension = Conversion.stringToDimension(tag.getAsString());
+			SpaceLocation spaceLocation = SpaceLocation.fromDimensionNullable(dimension);
+			if(spaceLocation != null) // Space Location found, assign to this Address Region
+				spaceLocation.setAddressRegion(addressRegion);
+			else if(dimension != null) // Space Location not found, try creating a new one
+			{
+				SpaceLocation template = SpaceLocation.findSpaceLocationTemplate(dimension);
+				
+				if(template == null) // Template not found, create a default Space Location
+				{
+					spaceLocation = SpaceLocation.defaultSpaceLocation(dimension);
+					spaceLocation.setAddressRegion(addressRegion);
+					SpaceLocation.addSpaceLocation(dimension, spaceLocation);
+				}
+				// Template found, but either allows the Space Location to have a generated Address Region (gonna assume it's this one)
+				// or be assigned to an existing Address Region (in which case we check if resource key matches this region's key)
+				else if(template.getTemplateInfo().generateAddressRegion() || addressRegion.getResourceKey().equals(template.getAddressRegionKey()))
+				{
+					spaceLocation = template.copyWithoutTemplateInfo();
+					spaceLocation.setAddressRegion(addressRegion);
+					SpaceLocation.addSpaceLocation(dimension, spaceLocation);
+				}
+			}
 		}
 		
 		return addressRegion;

@@ -264,6 +264,9 @@ public class BlockEntityList extends SavedData
 	public <T extends Transporter> T getTransporter(Class<T> clazz, TransporterID transporterID)
 	{
 		Transporter transporter = getTransporter(transporterID);
+		if(transporter == null)
+			return null;
+		
 		if(clazz.isInstance(transporter))
 			return clazz.cast(transporter);
 		
@@ -492,6 +495,22 @@ public class BlockEntityList extends SavedData
 		tag = serialize();
 		
 		return tag;
+	}
+	
+	public static boolean isReady(Level level)
+	{
+		if(level.isClientSide())
+			throw new RuntimeException("Don't access this client-side!");
+		
+		return isReady(level.getServer());
+	}
+	
+	// This exists to prevent infinite loops that can otherwise occur when the network runs into invalid Stargates/Transporters and attempts to load them
+	public static boolean isReady(MinecraftServer server)
+	{
+		DimensionDataStorage storage = server.overworld().getDataStorage();
+		
+		return storage.cache.containsKey(INCORRECT_FILE_NAME);
 	}
 	
 	@Nonnull

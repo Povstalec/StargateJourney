@@ -572,7 +572,7 @@ public interface Stargate extends Comparable<Stargate>
 	int wormholeEstablishTime(boolean doKawoosh); //TODO Make the network wait
 	
 	/**
-	 * Checks if this Stargate can connect to the dialing Stargate and creates a Stargate Connection
+	 * Checks if this Stargate can connect to the dialing Stargate and establishes a Stargate Connection if yes
 	 * (Note that there is no need to reset the Stargate, as that's handled further down the line)
 	 * @param dialingStargate Stargate that dialed this Stargate
 	 * @param addressType Address type that was used to dial this Stargate
@@ -656,7 +656,7 @@ public interface Stargate extends Comparable<Stargate>
 	 * Receives information about incoming traveler and teleports the traveler to the Stargate's position
 	 * @param connection Stargate Connection that connects the two Stargates
 	 * @param initialStargate Stargate from which the traveler is being sent
-	 * @param traveler The traveler Entity which is being received
+	 * @param incomingTraveler The traveler Entity which is being received
 	 * @param relativePosition Traveler's position vector relative to the initial Stargate, with X direction being the direction the initial Stargate was facing,
 	 * Y being the initial Stargate's up and Z being the initial Stargate's right direction. Y and Z are scaled to be percentages (from 0 to 1) of the initial Stargate's inner radius
 	 * @param relativeMomentum Traveler's momentum vector relative to the initial Stargate, with X direction being the direction the initial Stargate was facing,
@@ -665,7 +665,7 @@ public interface Stargate extends Comparable<Stargate>
 	 * Y being the initial Stargate's up and Z being the initial Stargate's right direction.
 	 * @return Traveler entity (that may have been created on the other side) if the traveler was accepted and transported to this Stargate, otherwise null
 	 */
-	@Nullable Entity receiveTraveler(StargateConnection connection, Stargate initialStargate, Entity traveler, Vec3 relativePosition, Vec3 relativeMomentum, Vec3 relativeLookAngle);
+	@Nullable Entity receiveTraveler(StargateConnection connection, Stargate initialStargate, Entity incomingTraveler, Vec3 relativePosition, Vec3 relativeMomentum, Vec3 relativeLookAngle);
 	
 	/**
 	 * Checks if the current Stargate Connection has reached the point of energy bypass (like going past the canonical 38-minute mark)

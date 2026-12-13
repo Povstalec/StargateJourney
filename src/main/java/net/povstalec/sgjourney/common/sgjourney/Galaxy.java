@@ -136,8 +136,8 @@ public class Galaxy extends ForgeRegistryEntry<Galaxy>
 	
 	public void addAddressRegion(Address.Immutable galacticAddress, AddressRegion addressRegion)
 	{
-		this.addressRegions.put(galacticAddress, addressRegion);
-		addressRegion.addToGalaxy(this, galacticAddress);
+		if(!addressRegions.containsKey(galacticAddress) && addressRegion.addToGalaxy(this, galacticAddress))
+			this.addressRegions.put(galacticAddress, addressRegion);
 	}
 	
 	public void removeAddressRegion(Address address)
