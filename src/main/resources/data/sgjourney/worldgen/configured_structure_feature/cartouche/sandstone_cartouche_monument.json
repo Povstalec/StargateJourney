@@ -5,7 +5,8 @@
 	{
 		"start_pool": "sgjourney:cartouche/sandstone_cartouche_monument",
 		"size": 1,
-		"start_height": { "absolute": 0 }
+		"start_height": { "absolute": 0 },
+		"common_stargates": true
 	},
 	
 	"biomes": "#sgjourney:has_structure/cartouche/sandstone_cartouche_monument_biomes",

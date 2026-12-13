@@ -2,7 +2,6 @@ package net.povstalec.sgjourney.common.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +18,7 @@ import net.minecraftforge.common.ToolActions;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.Random;
 
 public class WeatheringBearingBlock extends BearingBlock implements SGJourneyWeatheringBlock
 {
@@ -31,13 +31,13 @@ public class WeatheringBearingBlock extends BearingBlock implements SGJourneyWea
 	}
 	
 	@Override
-	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource)
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random randomSource)
 	{
 		this.onRandomTick(state, level, pos, randomSource);
 	}
 	
 	@Override
-	public void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource)
+	public void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, Random randomSource)
 	{
 		int age = this.getAge().ordinal();
 		int sameAge = 0;

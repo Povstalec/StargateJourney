@@ -2,7 +2,7 @@ package net.povstalec.sgjourney.common.items.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -35,7 +35,7 @@ public class BearingBlockItem extends BlockItem
 		
 		if(blockpos.getY() > maxBuildHeight || !level.getBlockState(blockpos.relative(direction)).canBeReplaced(context))
 		{
-			player.displayClientMessage(Component.translatable("block.sgjourney.bearing.not_enough_space"), true);
+			player.displayClientMessage(new TranslatableComponent("block.sgjourney.bearing.not_enough_space"), true);
 			return false;
 		}
 		
