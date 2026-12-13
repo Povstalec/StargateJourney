@@ -128,9 +128,34 @@ public class BlockInit
 				.sound(SoundType.METAL).noOcclusion()), Rarity.RARE);
 	
 	public static final RegistryObject<ChevronBlock> UNIVERSE_STARGATE_CHEVRON = registerBlock("universe_stargate_chevron", 
-			() -> new ChevronBlock(BlockBehaviour.Properties.of(Material.STONE).strength(3.0F)
+			() -> new ChevronBlock(BlockBehaviour.Properties.of(Material.GLASS).strength(3.0F)
 					.requiresCorrectToolForDrops().noOcclusion().noCollission()
-					.lightLevel((state) -> state.getValue(FirePitBlock.LIT) ? 7 : 0)), Rarity.UNCOMMON, 16);
+					.lightLevel((state) -> state.getValue(ChevronBlock.LIT) ? 7 : 0)), Rarity.UNCOMMON, 16);
+	
+	public static final RegistryObject<WeatheringBearingBlock> UNIVERSE_STARGATE_BEARING = registerBearingBlock("universe_stargate_bearing",
+		() -> new WeatheringBearingBlock(SGJourneyWeatheringBlock.WeatherState.UNAFFECTED, BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 15, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WeatheringBearingBlock> EXPOSED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("exposed_universe_stargate_bearing",
+		() -> new WeatheringBearingBlock(SGJourneyWeatheringBlock.WeatherState.EXPOSED, BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 12, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WeatheringBearingBlock> WEATHERED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("weathered_universe_stargate_bearing",
+		() -> new WeatheringBearingBlock(SGJourneyWeatheringBlock.WeatherState.WEATHERED, BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 9, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WeatheringBearingBlock> OXIDIZED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("oxidized_universe_stargate_bearing",
+		() -> new WeatheringBearingBlock(SGJourneyWeatheringBlock.WeatherState.OXIDIZED, BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 6, 6), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WaxedBearingBlock> WAXED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("waxed_universe_stargate_bearing",
+		() -> new WaxedBearingBlock(BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 15, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WaxedBearingBlock> WAXED_EXPOSED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("waxed_exposed_universe_stargate_bearing",
+		() -> new WaxedBearingBlock(BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 12, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WaxedBearingBlock> WAXED_WEATHERED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("waxed_weathered_universe_stargate_bearing",
+		() -> new WaxedBearingBlock(BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 9, 7), Rarity.UNCOMMON, 16);
+	public static final RegistryObject<WaxedBearingBlock> WAXED_OXIDIZED_UNIVERSE_STARGATE_BEARING = registerBearingBlock("waxed_oxidized_universe_stargate_bearing",
+		() -> new WaxedBearingBlock(BlockBehaviour.Properties.of(Material.METAL).strength(3.0F)
+			.requiresCorrectToolForDrops().noOcclusion(), 6, 6), Rarity.UNCOMMON, 16);
 	// Transporters
 	public static final RegistryObject<AncientTransportRingsBlock> ANCIENT_TRANSPORT_RINGS = registerTransporterBlock("ancient_transport_rings",
 			() -> new AncientTransportRingsBlock(BlockBehaviour.Properties.of(Material.METAL).strength(6.0F)
@@ -750,6 +775,15 @@ public class BlockInit
 		return toReturn;
 	}
 	
+	private static <T extends Block>RegistryObject<T> registerBearingBlock(String name, Supplier<T> block, Rarity rarity, int stacksTo)
+	{
+		RegistryObject<T> toReturn = BLOCKS.register(name, block);
+		
+		registerBearingBlockItem(name, toReturn, rarity, stacksTo);
+		
+		return toReturn;
+	}
+	
 	private static <T extends Block>RegistryObject<Item> registerBlockItem(String name, RegistryObject<T> block)
 	{
 		return ItemInit.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
@@ -803,6 +837,11 @@ public class BlockInit
 	private static <T extends Block>RegistryObject<Item> registerInterfaceBlockItem(String name, RegistryObject<T> block, EnergyBlockItem.CapacityGetter getter, Rarity rarity)
 	{
 		return ItemInit.ITEMS.register(name, () -> new InterfaceBlockItem(block.get(), new Item.Properties().rarity(rarity).stacksTo(1), getter));
+	}
+	
+	private static <T extends Block>RegistryObject<Item> registerBearingBlockItem(String name, RegistryObject<T> block, Rarity rarity, int stacksTo)
+	{
+		return ItemInit.ITEMS.register(name, () -> new BearingBlockItem(block.get(), new Item.Properties().rarity(rarity).stacksTo(stacksTo)));
 	}
 	
 	public static void register(IEventBus eventBus)
