@@ -268,11 +268,11 @@ public class Universe extends SavedData
 		else
 			extragalacticAddress = templateRegion.extragalacticAddress.address();
 		
-		AddressRegion addressRegion = templateRegion.copyTemplateWithKey(addressRegionKey, extragalacticAddress);
+		AddressRegion addressRegion = templateRegion.copyTemplateWithKey(addressRegionKey, extragalacticAddress, Map.of());
 		if(addAddressRegion(extragalacticAddress, addressRegion))
 		{
 			// Cycle through all Galaxies this Address Region should be in and add it to each one
-			for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyAndAddress : addressRegion.galacticAddresses.entrySet())
+			for(Map.Entry<ResourceKey<Galaxy>, Address.Randomizable<Address.Immutable>> galaxyAndAddress : templateRegion.galacticAddresses.entrySet())
 			{
 				Galaxy galaxy = this.galaxyKeys.get(galaxyAndAddress.getKey());
 				
@@ -315,7 +315,7 @@ public class Universe extends SavedData
 		Address.Immutable extragalacticAddress = generateExtragalacticAddress(symbolPrefix, addressSeed);
 		
 		// Create Address Region
-		AddressRegion addressRegion = new AddressRegion(designationToResourceKey(systemName), systemName, Galaxy.randomOrDefaultPointOfOrigin(galaxy, randomSource), Galaxy.getOrDefaultSymbols(galaxy), symbolPrefix, extragalacticAddress);
+		AddressRegion addressRegion = new AddressRegion(designationToResourceKey(systemName), systemName, Galaxy.randomOrDefaultPointOfOrigin(galaxy, randomSource), Galaxy.getOrDefaultSymbols(galaxy), symbolPrefix, extragalacticAddress, Map.of());
 		
 		// Try assigning Address Region to a Galaxy
 		if(addAddressRegion(extragalacticAddress, addressRegion) && galaxy != null)
