@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -26,7 +25,6 @@ import net.povstalec.sgjourney.common.misc.ComponentHelper;
 import net.povstalec.sgjourney.common.misc.InventoryUtil;
 import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
 public abstract class AbstractTransporterBlock extends BaseEntityBlock implements ProtectedBlock
@@ -68,7 +66,7 @@ public abstract class AbstractTransporterBlock extends BaseEntityBlock implement
 		{
 			transporter.saveToItem(stack, level.registryAccess());
 			if(transporter.hasCustomName())
-				stack.set(DataComponents.ITEM_NAME, transporter.getCustomName());
+				stack.set(DataComponents.CUSTOM_NAME, transporter.getCustomName());
 		}
 		
 		return stack;
@@ -86,7 +84,7 @@ public abstract class AbstractTransporterBlock extends BaseEntityBlock implement
 				
 				blockentity.saveToItem(itemstack, level.registryAccess());
 				if(transporter.hasCustomName())
-					itemstack.set(DataComponents.ITEM_NAME, transporter.getCustomName());
+					itemstack.set(DataComponents.CUSTOM_NAME, transporter.getCustomName());
 					
 
 				ItemEntity itementity = new ItemEntity(level, (double)pos.getX() + 0.5D, (double)pos.getY() + 0.5D, (double)pos.getZ() + 0.5D, itemstack);

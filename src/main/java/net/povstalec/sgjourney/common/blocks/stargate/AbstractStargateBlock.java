@@ -200,7 +200,7 @@ public abstract class AbstractStargateBlock extends Block implements SimpleWater
 				
 				stargate.saveToItem(itemstack, level.registryAccess());
 				if(stargate.hasCustomName())
-					itemstack.set(DataComponents.ITEM_NAME, stargate.getCustomName());
+					itemstack.set(DataComponents.CUSTOM_NAME, stargate.getCustomName());
 				
 				ItemEntity itementity = new ItemEntity(level, (double)pos.getX() + 0.5D, (double)pos.getY() + 0.5D, (double)pos.getZ() + 0.5D, itemstack);
 				itementity.setDefaultPickUpDelay();
@@ -385,7 +385,7 @@ public abstract class AbstractStargateBlock extends Block implements SimpleWater
 		{
 			stargate.saveToItem(stack, level.registryAccess());
 			if(stargate.hasCustomName())
-				stack.set(DataComponents.ITEM_NAME, stargate.getCustomName());
+				stack.set(DataComponents.CUSTOM_NAME, stargate.getCustomName());
 		}
 		
         return stack;
