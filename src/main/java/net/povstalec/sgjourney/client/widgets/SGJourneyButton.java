@@ -58,16 +58,16 @@ public abstract class SGJourneyButton extends Button
 	{
 		this.isHovered = isHovered(mouseX, mouseY);
 		
-        Minecraft minecraft = Minecraft.getInstance();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
+		Minecraft minecraft = Minecraft.getInstance();
+		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShaderTexture(0, texture);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
 		int x = this.getXImage();
 		int y = this.getYImage(this.isHoveredOrFocused());
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        graphics.blit(texture, this.getX(), this.getY(), xOffset + x * this.width, yOffset + y * this.height, this.width, this.height);
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.enableDepthTest();
+		graphics.blit(texture, this.getX(), this.getY(), xOffset + x * this.width, yOffset + y * this.height, this.width, this.height);
 		int j = getFGColor();
 		this.renderString(graphics, minecraft.font, j | Mth.ceil(this.alpha * 255.0F) << 24);
 	}

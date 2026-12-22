@@ -7,5 +7,5 @@
 		{ "item": "sgjourney:oxidized_universe_stargate_bearing" },
 		{ "item": "minecraft:honeycomb" }
 	],
-	"result": { "count": 1, "item": "sgjourney:waxed_oxidized_universe_stargate_bearing" }
+	"result": { "count": 1, "id": "sgjourney:waxed_oxidized_universe_stargate_bearing" }
 }

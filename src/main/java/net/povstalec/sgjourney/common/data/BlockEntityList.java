@@ -520,7 +520,7 @@ public class BlockEntityList extends SavedData
 	{
 		DimensionDataStorage storage = server.overworld().getDataStorage();
 		
-		return storage.cache.containsKey(INCORRECT_FILE_NAME);
+		return storage.cache.containsKey(FILE_NAME);
 	}
 	
 	@Nonnull
