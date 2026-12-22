@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.world.ForgeChunkManager;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.ProtectedBlockEntity;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
 import net.povstalec.sgjourney.common.block_entities.tech.EnergySlotBlockEntity;
@@ -37,7 +38,6 @@ import net.povstalec.sgjourney.common.sgjourney.TransporterID;
 import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 import net.povstalec.sgjourney.common.sgjourney.info.TransporterIDFilterInfo;
 import net.povstalec.sgjourney.common.sgjourney.transporter.SGJourneyBlockEntityTransporter;
-import net.povstalec.sgjourney.api.transporter.Transporter;
 import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
 import org.jetbrains.annotations.NotNull;
 
@@ -76,7 +76,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	protected UUID connectionID = null;
 
 	@Nullable
-	private Component name;
+	protected Component name = null;
 	
 	@Nullable
 	protected Vec3i controllerRelativePos = null;
@@ -280,7 +280,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		return status;
 	}
 	
-	public void setCustomName(Component name)
+	public void setCustomName(@Nullable Component name)
 	{
 		this.name = name;
 	}
@@ -288,22 +288,14 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	@Override
 	public @NotNull Component getName()
 	{
-		return this.name != null ? this.name : this.getDefaultName();
+		return this.name != null ? this.name : new TranslatableComponent(getBlockState().getBlock().getDescriptionId());
 	}
 	
 	@Override
-	public @NotNull Component getDisplayName()
-	{
-		return this.getName();
-	}
-	
-	@Nullable
-	public Component getCustomName()
+	public @Nullable Component getCustomName()
 	{
 		return this.name;
 	}
-	
-	protected abstract Component getDefaultName();
 	
 	
 	public TransporterInfo.FeedbackMessage setRecentFeedback(TransporterInfo.FeedbackMessage feedback)

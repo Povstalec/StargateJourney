@@ -196,6 +196,8 @@ public abstract class AbstractStargateBlock extends Block implements SimpleWater
 				ItemStack itemstack = new ItemStack(asItem());
 				
 				stargate.saveToItem(itemstack);
+				if(stargate.hasCustomName())
+					itemstack.setHoverName(stargate.getCustomName());
 				
 				ItemEntity itementity = new ItemEntity(level, (double)pos.getX() + 0.5D, (double)pos.getY() + 0.5D, (double)pos.getZ() + 0.5D, itemstack);
 				itementity.setDefaultPickUpDelay();
@@ -379,7 +381,11 @@ public abstract class AbstractStargateBlock extends Block implements SimpleWater
 		ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
 		AbstractStargateEntity<?> stargate = getStargate(level, pos, state);
 		if(stargate != null)
+		{
 			stargate.saveToItem(stack);
+			if(stargate.hasCustomName())
+				stack.setHoverName(stargate.getCustomName());
+		}
 		
         return stack;
 	}

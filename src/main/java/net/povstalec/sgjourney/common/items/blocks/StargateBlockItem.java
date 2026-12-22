@@ -130,7 +130,7 @@ public class StargateBlockItem extends BlockItem
             		blockentity.load(compoundtag1);
             		blockentity.setChanged();
             		
-            		return setupBlockEntity(level, blockentity, compoundtag);
+            		return setupBlockEntity(level, blockentity, compoundtag, stack);
             	}
             }
 		}
@@ -142,6 +142,11 @@ public class StargateBlockItem extends BlockItem
 			{
 				stargate.addStargateToNetwork();
 				stargate.generateAdditional(StructureGenEntity.Step.READY);
+				
+				if(stack.hasCustomHoverName())
+					stargate.setCustomName(stack.getHoverName());
+				else
+					stargate.setCustomName(null);
 				
 				// Sets up symbols on the Milky Way Stargate
 				if(stargate instanceof MilkyWayStargateEntity milkyWayStargate)
@@ -162,7 +167,7 @@ public class StargateBlockItem extends BlockItem
 		return false;
 	}
 	
-	private static boolean setupBlockEntity(Level level, BlockEntity baseEntity, CompoundTag info)
+	private static boolean setupBlockEntity(Level level, BlockEntity baseEntity, CompoundTag info, ItemStack stack)
 	{
 		if(baseEntity instanceof AbstractStargateEntity<?> stargate)
 		{
@@ -172,6 +177,12 @@ public class StargateBlockItem extends BlockItem
 				generationStep = StructureGenEntity.Step.fromByte(info.getByte(AbstractStargateEntity.GENERATION_STEP));
 			else
 				generationStep = StructureGenEntity.Step.GENERATED;
+			
+			
+			if(stack.hasCustomHoverName())
+				stargate.setCustomName(stack.getHoverName());
+			else
+				stargate.setCustomName(null);
 			
 			if(generationStep == StructureGenEntity.Step.GENERATED)
 			{

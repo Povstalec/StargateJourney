@@ -13,6 +13,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -81,11 +82,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStargate<?>> extends EnergyBlockEntity implements ITransmissionReceiver, StructureGenEntity,
-		SymbolInfo.Interface, AddressFilterInfo.Interface, ProtectedBlockEntity, PDAStatus
+		Nameable, SymbolInfo.Interface, AddressFilterInfo.Interface, ProtectedBlockEntity, PDAStatus
 {
 	public static final String EMPTY = StargateJourney.EMPTY;
 	public static final String ID = "ID"; //TODO For legacy reasons
 	public static final String ID_9_CHEVRON_ADDRESS = "9ChevronAddress";
+	public static final String CUSTOM_NAME = "CustomName";
 	
 	public static final String EVENT_STARGATE_ROTATION_STARTED = "stargate_rotation_started";
 	public static final String EVENT_STARGATE_ROTATION_STOPPED = "stargate_rotation_stopped";
@@ -209,6 +211,9 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	protected SymbolInfo symbolInfo;
 	protected AddressFilterInfo addressFilterInfo;
 	//protected ShieldInfo shieldInfo;
+	
+	@Nullable
+	protected Component name = null;
 
 	public AbstractStargateEntity(BlockEntityType<?> blockEntityType, StargateType<SG> stargateType, ResourceLocation defaultVariant, BlockPos pos, BlockState state,
 								  int totalSymbols, int defaultNetwork, float verticalCenterHeight, float horizontalCenterHeight)
@@ -282,6 +287,9 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	{
 		super.load(tag);
 		
+		if(tag.contains(CUSTOM_NAME, Tag.TAG_STRING))
+			name = Component.Serializer.fromJson(tag.getString(CUSTOM_NAME));
+		
 		timesOpened = tag.getInt(TIMES_OPENED);
 		address.fromArray(tag.getIntArray(ADDRESS));
 		encodedSymbols.fromArray(tag.getIntArray(ENCODED_SYMBOLS));
@@ -347,6 +355,9 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	
 	public CompoundTag serializeStargateInfo(CompoundTag tag)
 	{
+		if(name != null)
+			tag.putString(CUSTOM_NAME, Component.Serializer.toJson(name));
+		
 		tag.putInt(TIMES_OPENED, timesOpened);
 		tag.putIntArray(ADDRESS, address.getArray());
 		tag.putIntArray(ENCODED_SYMBOLS, encodedSymbols.getArray());
@@ -2065,5 +2076,26 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 	public String toString()
 	{
 		return id9ChevronAddress.toString() + " at (" + getBlockPos().toShortString() + ')';
+	}
+	
+	//============================================================================================
+	//********************************************Name********************************************
+	//============================================================================================
+	
+	public void setCustomName(@Nullable Component name)
+	{
+		this.name = name;
+	}
+	
+	@Override
+	public @NotNull Component getName()
+	{
+		return this.name != null ? this.name : new TranslatableComponent(getBlockState().getBlock().getDescriptionId());
+	}
+	
+	@Override
+	public @Nullable Component getCustomName()
+	{
+		return this.name;
 	}
 }
