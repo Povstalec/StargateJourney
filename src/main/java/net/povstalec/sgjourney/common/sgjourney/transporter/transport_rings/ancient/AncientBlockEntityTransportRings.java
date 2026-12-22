@@ -6,12 +6,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
 import net.povstalec.sgjourney.common.block_entities.transporter.AncientTransportRingsEntity;
-import net.povstalec.sgjourney.common.data.BlockEntityList;
 import net.povstalec.sgjourney.common.misc.Conversion;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
+import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
 import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.BlockEntityTransportRings;
 import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.goauld.GoauldTransportRings;
-import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
 
 import javax.annotation.Nullable;
 
