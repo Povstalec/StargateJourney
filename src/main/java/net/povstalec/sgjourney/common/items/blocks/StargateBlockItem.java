@@ -110,24 +110,24 @@ public class StargateBlockItem extends BlockItem
 		{
 			CompoundTag compoundtag = stack.get(DataComponents.BLOCK_ENTITY_DATA).getUnsafe();
 			BlockEntity blockentity = level.getBlockEntity(pos);
-			if(blockentity != null)
-			{
-				if(!level.isClientSide() && blockentity.onlyOpCanSetNbt() && (player == null || !player.canUseGameMasterBlocks()))
-					return false;
-				
-				CompoundTag compoundtag1 = blockentity.saveWithoutMetadata(minecraftserver.registryAccess());
-				CompoundTag compoundtag2 = compoundtag1.copy();
-				
-				compoundtag1.merge(compoundtag);
-				
-				if(!compoundtag1.equals(compoundtag2))
-				{
+            if(blockentity != null)
+            {
+            	if(!level.isClientSide() && blockentity.onlyOpCanSetNbt() && (player == null || !player.canUseGameMasterBlocks()))
+            		return false;
+            	
+            	CompoundTag compoundtag1 = blockentity.saveWithoutMetadata(minecraftserver.registryAccess());
+            	CompoundTag compoundtag2 = compoundtag1.copy();
+            	
+            	compoundtag1.merge(compoundtag);
+            	
+            	if(!compoundtag1.equals(compoundtag2))
+            	{
 					blockentity.loadCustomOnly(compoundtag1, minecraftserver.registryAccess());
-					blockentity.setChanged();
-					
-					return setupBlockEntity(level, blockentity, compoundtag);
-				}
-			}
+            		blockentity.setChanged();
+            		
+            		return setupBlockEntity(level, blockentity, compoundtag, stack);
+            	}
+            }
 		}
 		else
 		{
@@ -137,6 +137,11 @@ public class StargateBlockItem extends BlockItem
 			{
 				stargate.addStargateToNetwork();
 				stargate.generateAdditional(StructureGenEntity.Step.READY);
+				
+				if(stack.has(DataComponents.CUSTOM_NAME))
+					stargate.setCustomName(stack.getHoverName());
+				else
+					stargate.setCustomName(null);
 				
 				// Sets up symbols on the Milky Way Stargate
 				if(stargate instanceof MilkyWayStargateEntity milkyWayStargate)
@@ -157,7 +162,7 @@ public class StargateBlockItem extends BlockItem
 		return false;
 	}
 	
-	private static boolean setupBlockEntity(Level level, BlockEntity baseEntity, CompoundTag info)
+	private static boolean setupBlockEntity(Level level, BlockEntity baseEntity, CompoundTag info, ItemStack stack)
 	{
 		if(baseEntity instanceof AbstractStargateEntity<?> stargate)
 		{
@@ -167,6 +172,12 @@ public class StargateBlockItem extends BlockItem
 				generationStep = StructureGenEntity.Step.fromByte(info.getByte(AbstractStargateEntity.GENERATION_STEP));
 			else
 				generationStep = StructureGenEntity.Step.GENERATED;
+			
+			
+			if(stack.has(DataComponents.CUSTOM_NAME))
+				stargate.setCustomName(stack.getHoverName());
+			else
+				stargate.setCustomName(null);
 			
 			if(generationStep == StructureGenEntity.Step.GENERATED)
 			{

@@ -1,7 +1,5 @@
 package net.povstalec.sgjourney.common.items.blocks;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +13,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
+
+import javax.annotation.Nullable;
 
 public class TransporterBlockItem extends BlockItem
 {
@@ -70,6 +70,8 @@ public class TransporterBlockItem extends BlockItem
 				
 				if(stack.has(DataComponents.CUSTOM_NAME))
 					transporter.setCustomName(stack.getHoverName());
+				else
+					transporter.setCustomName(null);
 				
 				return true;
 			}
@@ -91,6 +93,8 @@ public class TransporterBlockItem extends BlockItem
 			
 			if(stack.has(DataComponents.CUSTOM_NAME))
 				transporter.setCustomName(stack.getHoverName());
+			else
+				transporter.setCustomName(null);
 			
 			if(generationStep == StructureGenEntity.Step.GENERATED)
 			{
