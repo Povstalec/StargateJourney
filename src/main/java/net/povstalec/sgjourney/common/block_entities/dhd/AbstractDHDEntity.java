@@ -42,6 +42,7 @@ import net.povstalec.sgjourney.common.sgjourney.Address;
 import net.povstalec.sgjourney.common.sgjourney.PointOfOrigin;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
 import net.povstalec.sgjourney.common.sgjourney.Symbols;
+import net.povstalec.sgjourney.api.dhd.BlockEntityDHD;
 import net.povstalec.sgjourney.api.dhd.DHD;
 import net.povstalec.sgjourney.common.sgjourney.dhd.SGJourneyBlockEntityDHD;
 import net.povstalec.sgjourney.common.sgjourney.info.SymbolInfo;
@@ -284,7 +285,7 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 			});
 			// Find nearest Stargate that isn't connected to a DHD
 			stargateCache.setFetch(() -> LocatorHelper.getNearestCapability(DHDControlledStargate.DHD_CONTROLLED_STARGATE_CAPABILITY_BLOCK, level, worldPosition, maxConnectionDistance,
-				stargate -> !stargate.controllerCache().isCached()));
+				this::isAvailable));
 			
 			stargateCache.setOnChanged((oldStargate, newStargate) ->
 			{
@@ -298,6 +299,18 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 				updateClient();
 			});
 		}
+	}
+	
+	/**
+	 * A Stargate in the network keeps its DHD cached while this block entity is unloaded and loaded again,
+	 * so a cached DHD at this position is a previous instance of this one and doesn't make the Stargate taken
+	 * @return True if this DHD can connect to the Stargate, otherwise false
+	 */
+	private boolean isAvailable(DHDControlledStargate stargate)
+	{
+		DHD cached = stargate.controllerCache().getCached();
+		
+		return cached == null || cached instanceof BlockEntityDHD<?> blockEntityDHD && blockEntityDHD.getBlockPos().equals(getBlockPos());
 	}
 	
 	@Override
