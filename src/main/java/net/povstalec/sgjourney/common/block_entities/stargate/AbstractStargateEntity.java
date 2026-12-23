@@ -36,6 +36,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.povstalec.sgjourney.StargateJourney;
 import net.povstalec.sgjourney.api.dhd.BlockEntityDHD;
 import net.povstalec.sgjourney.api.dhd.DHD;
+import net.povstalec.sgjourney.api.stargate.BlockEntityStargate;
 import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
 import net.povstalec.sgjourney.api.stargate.Stargate;
 import net.povstalec.sgjourney.client.sound.SoundWrapper;
@@ -1102,11 +1103,19 @@ public abstract class AbstractStargateEntity<SG extends SGJourneyBlockEntityStar
 					if(blockEntity != null && blockEntity.getCapability(DHD.DHD_CAPABILITY).isPresent())
 					{
 						DHD dhd = blockEntity.getCapability(DHD.DHD_CAPABILITY).resolve().get();
-						// Check if the DHD at the saved pos is the same DHD
-						return dhdCache.getCached() == dhd && CoordinateHelper.Relative.distanceSqr(dhdPos, getBlockPos()) <= dhd.getMaxConnectionDistanceSqr();
+						if(dhdCache.getCached() == dhd)
+							return true;
+						// Cache the new instance of DHD we found at the position of the DHD we were previously connected to
+						else if((!dhd.receiverCache().isCached() || dhd.receiverCache().getCached() instanceof BlockEntityStargate<?> blockEntityStargate && blockEntityStargate.getBlockPos().equals(this.getBlockPos())) &&
+							CoordinateHelper.Relative.distanceSqr(dhdPos, getBlockPos()) <= dhd.getMaxConnectionDistanceSqr())
+						{
+							dhdCache.setTwoWays(dhd);
+							return true;
+						}
 					}
 				}
 				
+				// No valid DHD, we need to fetch a new one
 				return false;
 			});
 			dhdCache.setFetch(() -> LocatorHelper.getNearestCapability(DHD.DHD_CAPABILITY, level, worldPosition, dhdSearchDistance,

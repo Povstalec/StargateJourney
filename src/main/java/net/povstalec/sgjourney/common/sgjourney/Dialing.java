@@ -12,6 +12,7 @@ import net.povstalec.sgjourney.StargateJourney;
 import net.povstalec.sgjourney.api.stargate.Stargate;
 import net.povstalec.sgjourney.api.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
+import net.povstalec.sgjourney.common.config.CommonGenerationConfig;
 import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.data.StargateNetworkSettings;
 import net.povstalec.sgjourney.common.data.TransporterNetwork;
@@ -134,13 +135,17 @@ public class Dialing
 		{
 			// Cycles through the list of Dimensions in the Address Region
 			int dimensions = 0;
-			for(SpaceLocation spaceLocation : dialedRegion.getSpaceLocations())
+			spaceLocationLoop: for(SpaceLocation spaceLocation : dialedRegion.getSpaceLocations())
 			{
 				ResourceKey<Level> levelKey = spaceLocation.getDimension();
 				
 				if(server.levelKeys().contains(levelKey))
 				{
-					StargateNetwork.findStargatesInLevel(Objects.requireNonNull(server.getLevel(levelKey)));
+					for(int i = 0; i < CommonGenerationConfig.max_stargate_structure_locate_attempts.get(); i++)
+					{
+						if(StargateNetwork.findStargatesInLevel(Objects.requireNonNull(server.getLevel(levelKey))).isNotDefault())
+							break spaceLocationLoop;
+					}
 					dimensions++;
 				}
 			}
