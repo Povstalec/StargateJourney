@@ -23,6 +23,7 @@ import net.povstalec.sgjourney.common.config.CommonStargateConfig;
 import net.povstalec.sgjourney.common.config.StargateJourneyConfig;
 import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
 import net.povstalec.sgjourney.common.init.TagInit;
+import net.povstalec.sgjourney.common.misc.Trinary;
 import net.povstalec.sgjourney.common.sgjourney.*;
 import net.povstalec.sgjourney.common.sgjourney.stargate.SGJourneyBlockEntityStargate;
 import org.jetbrains.annotations.NotNull;
@@ -148,10 +149,14 @@ public final class StargateNetwork extends SavedData
 			if(spaceLocation.shouldPreLoadStargateStructures() && getStargatesInDimension(dimension).isEmpty())
 			{
 				StargateJourney.LOGGER.debug("Attempting to preload Stargates in {}", dimension.location());
-				for(TagKey<Structure> structureTag : spaceLocation.preLoadStargateStructures())
+				structureTagLoop: for(TagKey<Structure> structureTag : spaceLocation.preLoadStargateStructures())
 				{
 					StargateJourney.LOGGER.debug("Preloading Stargates for Structure Tag {}", structureTag.location());
-					findStargatesInLevel(server.getLevel(dimension), structureTag);
+					for(int i = 0; i < CommonGenerationConfig.max_stargate_structure_locate_attempts.get(); i++)
+					{
+						if(StargateNetwork.findStargatesInLevel(server.getLevel(dimension), structureTag).isNotDefault())
+							break structureTagLoop;
+					}
 				}
 			}
 		}
@@ -795,21 +800,27 @@ public final class StargateNetwork extends SavedData
 		}
 	}
 	
-	public static void findStargatesInLevel(ServerLevel level, TagKey<Structure> structureTag)
+	/**
+	 * Attempts to locate a Structure and load any Stargates inside
+	 * @param level ServerLevel to search for Structures with Stargates
+	 * @param structureTag Tag specifying the Structure to search for
+	 * @return FALSE if the level does not contain any Structures that are in the tag, DEFAULT if it did find a Structure, but it has no Stargate (that isn't obstructed), and TRUE if it found a Structure with at least one valid Stargate
+	 */
+	public static Trinary findStargatesInLevel(ServerLevel level, TagKey<Structure> structureTag)
 	{
 		if(level == null)
-			return;
+			return Trinary.FALSE;
 		
 		StargateJourney.LOGGER.debug("Attempting to locate the Stargate Structure in {}", level.dimension().location());
 		
 		int xOffset = CommonGenerationConfig.stargate_generation_center_x_chunk_offset.get();
 		int zOffset = CommonGenerationConfig.stargate_generation_center_z_chunk_offset.get();
 		// Nearest Structure that potentially has a Stargate
-		BlockPos blockpos = level.findNearestMapStructure(structureTag, new BlockPos(xOffset * 16, 0, zOffset * 16), 150, false);
+		BlockPos blockpos = level.findNearestMapStructure(structureTag, new BlockPos(xOffset * 16, 0, zOffset * 16), 150, true);
 		if(blockpos == null)
 		{
 			StargateJourney.LOGGER.debug("Stargate Structure not found");
-			return;
+			return Trinary.FALSE;
 		}
 		// List of Stargate BlockEntities
 		List<AbstractStargateEntity<?>> stargates = new ArrayList<>();
@@ -824,18 +835,28 @@ public final class StargateNetwork extends SavedData
 		if(stargates.isEmpty())
 		{
 			StargateJourney.LOGGER.debug("No Stargates found in Stargate Structure");
-			return;
+			return Trinary.DEFAULT;
 		}
 		
+		boolean hasUnobstructedStargates = false;
 		for(AbstractStargateEntity<?> stargate : stargates)
 		{
 			stargate.onLoad();
+			if(!stargate.isObstructed())
+				hasUnobstructedStargates = true;
 		}
+		
+		return hasUnobstructedStargates ? Trinary.TRUE : Trinary.DEFAULT;
 	}
 	
-	public static void findStargatesInLevel(ServerLevel level)
+	/**
+	 * Attempts to locate a Structure and load any Stargates inside
+	 * @param level ServerLevel to search for Structures with Stargates
+	 * @return FALSE if the level does not contain any valid Structures, DEFAULT if it did find a Structure, but it has no Stargate (that isn't obstructed), and TRUE if it found a Structure with at least one valid Stargate
+	 */
+	public static Trinary findStargatesInLevel(ServerLevel level)
 	{
-		findStargatesInLevel(level, CommonGenerationConfig.common_stargate_search.get() ? TagInit.Structures.HAS_STARGATE : TagInit.Structures.NETWORK_STARGATE);
+		return findStargatesInLevel(level, CommonGenerationConfig.common_stargate_search.get() ? TagInit.Structures.HAS_STARGATE : TagInit.Structures.NETWORK_STARGATE);
 	}
 	
 	//============================================================================================
