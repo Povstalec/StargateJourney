@@ -13,7 +13,7 @@ import net.povstalec.sgjourney.common.config.CommonStargateConfig;
 import net.povstalec.sgjourney.common.config.StargateJourneyConfig;
 import net.povstalec.sgjourney.common.data.BlockEntityList;
 import net.povstalec.sgjourney.common.data.StargateNetwork;
-import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
+import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
 import net.povstalec.sgjourney.common.misc.Trinary;
 import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import org.jetbrains.annotations.NotNull;

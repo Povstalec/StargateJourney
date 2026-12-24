@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.common.events.custom;
+package net.povstalec.sgjourney.api.common.events.transporter;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.MinecraftServer;
