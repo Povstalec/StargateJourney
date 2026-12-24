@@ -1,8 +1,8 @@
 package net.povstalec.sgjourney.common.sgjourney.dhd;
 
 import net.povstalec.sgjourney.common.misc.AutoCache;
-import net.povstalec.sgjourney.api.dhd.DHD;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
 
 public abstract class SGJourneyDHD implements DHD
 {

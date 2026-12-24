@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.api.transporter;
+package net.povstalec.sgjourney.api.common.transporter;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;

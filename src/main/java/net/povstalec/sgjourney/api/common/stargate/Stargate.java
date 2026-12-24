@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.api.stargate;
+package net.povstalec.sgjourney.api.common.stargate;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;

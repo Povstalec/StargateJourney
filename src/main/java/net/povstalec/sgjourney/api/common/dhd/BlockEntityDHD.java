@@ -1,11 +1,11 @@
-package net.povstalec.sgjourney.api.dhd;
+package net.povstalec.sgjourney.api.common.dhd;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.povstalec.sgjourney.StargateJourney;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;

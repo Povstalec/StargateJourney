@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.api.stargate;
+package net.povstalec.sgjourney.api.common.stargate;
 
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
@@ -8,7 +8,7 @@ import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.misc.AutoCache;
 import net.povstalec.sgjourney.common.sgjourney.Dialing;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
-import net.povstalec.sgjourney.api.dhd.DHD;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
 import net.povstalec.sgjourney.common.sgjourney.stargate.SGJourneyBlockEntityStargate;
 
 import javax.annotation.Nullable;
