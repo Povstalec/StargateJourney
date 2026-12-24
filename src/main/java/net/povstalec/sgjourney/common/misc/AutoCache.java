@@ -79,7 +79,7 @@ public class AutoCache<T>
 	
 	/**
 	 * Sets the Supplier responsible for revalidating an Object when the cache is dirty
-	 * @param revalidate Supplier that returns true if the Object is still valid, otherwise false
+	 * @param revalidate Supplier that returns true if the Object is still valid, otherwise false (it's allowed to set the cached object during revalidation)
 	 */
 	public void setRevalidate(BooleanSupplier revalidate)
 	{
