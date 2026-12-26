@@ -5,18 +5,18 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.povstalec.sgjourney.StargateJourney;
-import net.povstalec.sgjourney.api.stargate.Stargate;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
+import net.povstalec.sgjourney.common.config.CommonGenerationConfig;
 import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.data.StargateNetworkSettings;
 import net.povstalec.sgjourney.common.data.TransporterNetwork;
 import net.povstalec.sgjourney.common.data.Universe;
-import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
 
 import java.util.List;
 import java.util.Objects;
@@ -134,13 +134,17 @@ public class Dialing
 		{
 			// Cycles through the list of Dimensions in the Address Region
 			int dimensions = 0;
-			for(SpaceLocation spaceLocation : dialedRegion.getSpaceLocations())
+			spaceLocationLoop: for(SpaceLocation spaceLocation : dialedRegion.getSpaceLocations())
 			{
 				ResourceKey<Level> levelKey = spaceLocation.getDimension();
 				
 				if(server.levelKeys().contains(levelKey))
 				{
-					StargateNetwork.findStargatesInLevel(Objects.requireNonNull(server.getLevel(levelKey)));
+					for(int i = 0; i < CommonGenerationConfig.max_stargate_structure_locate_attempts.get(); i++)
+					{
+						if(StargateNetwork.findStargatesInLevel(Objects.requireNonNull(server.getLevel(levelKey))).isNotDefault())
+							break spaceLocationLoop;
+					}
 					dimensions++;
 				}
 			}
@@ -263,7 +267,7 @@ public class Dialing
 		if(SGJourneyEvents.onTransporterDialCoords(server, dialingTransporter, coords))
 			return TransporterInfo.Feedback.NONE.withInfo();
 		
-		ServerLevel level = dialingTransporter.getLevel();
+		Level level = dialingTransporter.getLevel();
 		if(level == null)
 		{
 			StargateJourney.LOGGER.error("Dialing Transporter is not located in any dimension");

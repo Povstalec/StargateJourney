@@ -27,6 +27,11 @@ import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.dhd.BlockEntityDHD;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
+import net.povstalec.sgjourney.api.common.stargate.BlockEntityStargate;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import net.povstalec.sgjourney.common.block_entities.ProtectedBlockEntity;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
 import net.povstalec.sgjourney.common.block_entities.tech.EnergyBlockEntity;
@@ -42,12 +47,8 @@ import net.povstalec.sgjourney.common.sgjourney.Address;
 import net.povstalec.sgjourney.common.sgjourney.PointOfOrigin;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
 import net.povstalec.sgjourney.common.sgjourney.Symbols;
-import net.povstalec.sgjourney.api.dhd.DHD;
 import net.povstalec.sgjourney.common.sgjourney.dhd.SGJourneyBlockEntityDHD;
 import net.povstalec.sgjourney.common.sgjourney.info.SymbolInfo;
-import net.povstalec.sgjourney.api.stargate.BlockEntityStargate;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
-import net.povstalec.sgjourney.api.stargate.Stargate;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
@@ -65,6 +66,7 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 	public static final int DHD_INFO_DISTANCE = 5;
 	protected static final boolean REQUIRE_ENERGY = !StargateJourneyConfig.disable_energy_use.get();
 	
+	public static final String DHD_TAG_ID = "dhd";
 	public static final String POINT_OF_ORIGIN = "point_of_origin";
 	public static final String SYMBOLS = "symbols";
 	
@@ -194,6 +196,13 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 		if(stargateRelativePos != null)
 			tag.putIntArray(STARGATE_POS, Conversion.vecToIntArray(stargateRelativePos));
 		
+		dhdRun(dhd ->
+		{
+			CompoundTag dhdUpdateTag = dhd.getClientUpdateTag();
+			if(dhdUpdateTag != null)
+				tag.put(DHD_TAG_ID, dhdUpdateTag);
+		});
+		
 		return tag;
 	}
 	
@@ -211,7 +220,8 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 			stargateRelativePos = Conversion.intArrayToVec(tag.getIntArray(STARGATE_POS));
 		else
 			stargateRelativePos = null;
-		dhdRun(dhd -> dhd.receiverCache().markDirty());
+		
+		dhdRun(dhd -> dhd.onClientUpdate(tag.contains(DHD_TAG_ID) ? tag.getCompound(DHD_TAG_ID) : null));
 	}
 	
 	@Override
@@ -242,7 +252,6 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 						// Check if the Stargate at the saved pos is the same Stargate
 						return stargateCache.getCached() == blockEntity.getCapability(DHDControlledStargate.DHD_CONTROLLED_STARGATE_CAPABILITY).resolve().get();
 					}
-					
 				}
 				
 				return false;
@@ -280,11 +289,19 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 					if(blockEntity != null && blockEntity.getCapability(DHDControlledStargate.DHD_CONTROLLED_STARGATE_CAPABILITY).isPresent())
 					{
 						DHDControlledStargate stargate = blockEntity.getCapability(DHDControlledStargate.DHD_CONTROLLED_STARGATE_CAPABILITY).resolve().get();
-						// Check if the Stargate at the saved pos is the same Stargate
-						return stargateCache.getCached() == stargate && CoordinateHelper.Relative.distanceSqr(stargatePos, getBlockPos()) <= getMaxConnectionDistanceSqr();
+						if(stargateCache.getCached() == stargate)
+							return true;
+						// Cache the new instance of Stargate we found at the position of the Stargate we were previously connected to
+						else if((!stargate.controllerCache().isCached() || stargate.controllerCache().getCached() instanceof BlockEntityDHD<?> blockEntityDHD && blockEntityDHD.getBlockPos().equals(this.getBlockPos())) &&
+							CoordinateHelper.Relative.distanceSqr(stargatePos, getBlockPos()) <= getMaxConnectionDistanceSqr())
+						{
+							stargateCache.setTwoWays(stargate);
+							return true;
+						}
 					}
 				}
 				
+				// No valid Stargate, we need to fetch a new one
 				return false;
 			});
 			// Find nearest Stargate that isn't connected to a DHD
@@ -299,7 +316,8 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 					stargateRelativePos = null;
 				
 				if(newStargate != null)
-					newStargate.updateDHD(dhd);
+					dhdRun(newStargate::updateDHD);
+				setChanged();
 				updateClient();
 			});
 		}
@@ -934,5 +952,11 @@ public abstract class AbstractDHDEntity<D extends SGJourneyBlockEntityDHD<?>> ex
 		}
 		
 		return true;
+	}
+	
+	@Override
+	public String toString()
+	{
+		return "DHD at" + getBlockPos();
 	}
 }

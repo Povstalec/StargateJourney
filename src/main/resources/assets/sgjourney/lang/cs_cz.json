@@ -1192,7 +1192,9 @@
 	
 	"message.sgjourney.ring_panel.error.transport_rings_busy": "Transportní kruhy jsou již v provozu",
 	"message.sgjourney.ring_panel.error.not_enough_energy": "Ovládání kruhů nemá dost energie",
-	"message.sgjourney.ring_panel.error.not_connected_to_stargate": "Ovládání kruhů není připojeni k transportním kruhům",
+	"message.sgjourney.ring_panel.error.not_connected_to_transport_rings": "Ovládání kruhů není připojeno k transportním kruhům",
+	
+	"message.sgjourney.transporter_controller.error.not_connected_to_transporter": "Ovládání není připojeno k transportéru",
 	
 	"message.sgjourney.syringe.got_ancient_gene": "Nyní máš antický gen",
 	"message.sgjourney.syringe.has_ancient_gene": "Už máš antický gen",

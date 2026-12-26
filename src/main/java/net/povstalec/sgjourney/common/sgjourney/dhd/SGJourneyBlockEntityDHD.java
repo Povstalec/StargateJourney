@@ -2,9 +2,10 @@ package net.povstalec.sgjourney.common.sgjourney.dhd;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
-import net.povstalec.sgjourney.api.dhd.BlockEntityDHD;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.dhd.BlockEntityDHD;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
 import net.povstalec.sgjourney.common.block_entities.dhd.AbstractDHDEntity;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 import net.povstalec.sgjourney.common.sgjourney.Address;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
 
@@ -85,6 +86,6 @@ public interface SGJourneyBlockEntityDHD<DHDEntity extends AbstractDHDEntity<?>>
 	@Override
 	default void messageNearbyPlayers(Component message)
 	{
-		dhdRun(dhd -> dhd.sendMessageToNearbyPlayers(message, AbstractDHDEntity.DHD_INFO_DISTANCE));
+		dhdRun(dhd -> dhd.sendMessageToNearbyPlayers(message, AbstractTransporterControllerEntity.CONTROLLER_INFO_DISTANCE));
 	}
 }

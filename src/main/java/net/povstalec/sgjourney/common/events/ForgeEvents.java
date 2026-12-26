@@ -46,6 +46,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.MissingMappingsEvent;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
+import net.povstalec.sgjourney.api.common.transporter.ControlledTransporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter_controller.TransporterController;
 import net.povstalec.sgjourney.common.block_entities.stargate.AbstractStargateEntity;
 import net.povstalec.sgjourney.common.block_entities.tech.AdvancedCrystallizerEntity;
 import net.povstalec.sgjourney.common.block_entities.tech.CrystallizerEntity;
@@ -74,9 +80,6 @@ import net.povstalec.sgjourney.common.misc.RemappingHelper;
 import net.povstalec.sgjourney.common.misc.TreasureMapForEmeraldsTrade;
 import net.povstalec.sgjourney.common.sgjourney.PointOfOriginTable;
 import net.povstalec.sgjourney.common.sgjourney.SpaceLocation;
-import net.povstalec.sgjourney.api.dhd.DHD;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
-import net.povstalec.sgjourney.api.stargate.Stargate;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -487,12 +490,18 @@ public class ForgeEvents
 	@SubscribeEvent
 	public static void onRegisterCapabilities(RegisterCapabilitiesEvent event)
 	{
+		// Entity
 		event.register(JaffaPouch.class);
 		event.register(GoauldHost.class);
 		event.register(AncientGene.class);
+		// Stargate
 		event.register(Stargate.class);
 		event.register(DHDControlledStargate.class);
 		event.register(DHD.class);
+		// Transporter
+		event.register(Transporter.class);
+		event.register(ControlledTransporter.class);
+		event.register(TransporterController.class);
 	}
 	
 	private static void addCartographerTrades(VillagerTradesEvent event)

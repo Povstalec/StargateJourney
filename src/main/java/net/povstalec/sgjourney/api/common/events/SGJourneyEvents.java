@@ -1,12 +1,16 @@
-package net.povstalec.sgjourney.common.events.custom;
+package net.povstalec.sgjourney.api.common.events;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.common.MinecraftForge;
+import net.povstalec.sgjourney.api.common.events.stargate.StargateConnectionEvent;
+import net.povstalec.sgjourney.api.common.events.stargate.StargateEvent;
+import net.povstalec.sgjourney.api.common.events.transporter.TransporterConnectionEvent;
+import net.povstalec.sgjourney.api.common.events.transporter.TransporterEvent;
 import net.povstalec.sgjourney.common.sgjourney.*;
-import net.povstalec.sgjourney.api.stargate.Stargate;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 
 import javax.annotation.Nullable;
 

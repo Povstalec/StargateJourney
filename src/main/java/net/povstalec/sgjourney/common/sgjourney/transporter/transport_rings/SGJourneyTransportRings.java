@@ -16,6 +16,8 @@ public abstract class SGJourneyTransportRings extends SGJourneyTransporter
 		super(type, server);
 	}
 	
+	//TODO Directionality
+	
 	@Override
 	public @Nullable Vec3 getForward()
 	{

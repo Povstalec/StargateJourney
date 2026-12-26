@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.common.events.custom;
+package net.povstalec.sgjourney.api.common.events.transporter;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.MinecraftServer;
@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 
 import javax.annotation.Nullable;
 

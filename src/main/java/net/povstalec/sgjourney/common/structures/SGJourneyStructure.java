@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 import net.povstalec.sgjourney.common.config.CommonGenerationConfig;
 import net.povstalec.sgjourney.common.misc.SGJourneyJigsawPlacement;
 import org.jetbrains.annotations.NotNull;
@@ -167,7 +167,7 @@ public abstract class SGJourneyStructure extends Structure
 		
 		if(transporterModifiers != null && generatedEntity instanceof AbstractTransporterEntity<?> transporter)
 			transporterModifiers.modifyTransporter(level, randomSource, transporter);
-		else if(transporterControllerModifiers != null && generatedEntity instanceof TransporterControllerEntity transporterController)
+		else if(transporterControllerModifiers != null && generatedEntity instanceof AbstractTransporterControllerEntity transporterController)
 			transporterControllerModifiers.modifyTransporterController(level, randomSource, transporterController);
 	}
 	
@@ -206,7 +206,7 @@ public abstract class SGJourneyStructure extends Structure
 			this.isProtected = isProtected.orElse(false);
 		}
 		
-		public void modifyTransporterController(WorldGenLevel level, RandomSource randomSource, TransporterControllerEntity transporterController)
+		public void modifyTransporterController(WorldGenLevel level, RandomSource randomSource, AbstractTransporterControllerEntity transporterController)
 		{
 			if(isProtected)
 				transporterController.setProtected(true);

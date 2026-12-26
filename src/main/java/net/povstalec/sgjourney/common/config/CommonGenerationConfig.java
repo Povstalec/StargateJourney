@@ -8,6 +8,8 @@ public class CommonGenerationConfig
 	public static SGJourneyConfigValue.BooleanValue common_stargate_generation;
 	public static SGJourneyConfigValue.BooleanValue common_stargate_search;
 	
+	public static ForgeConfigSpec.IntValue max_stargate_structure_locate_attempts;
+	
 	public static SGJourneyConfigValue.BooleanValue generate_obstructed_stargates;
 
 	public static ForgeConfigSpec.IntValue stargate_generation_center_x_chunk_offset;
@@ -26,6 +28,12 @@ public class CommonGenerationConfig
 		common_stargate_search = new SGJourneyConfigValue.BooleanValue(server, "server.common_stargate_search",
 				false,
 				"When false, Stargate Network won't include Common Stargates in the search for ungenerated Stargate Structures");
+		
+		
+		
+		max_stargate_structure_locate_attempts = server
+			.comment("Maximum number of attempts the Stargate Network will make when trying to locate a structure with an unobstructed Stargate when searching in a Dimension that doesn't have any Stargates registered yet")
+			.defineInRange("server.max_stargate_structure_locate_attempts", 1, 1, 10);
 		
 		
 		

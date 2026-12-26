@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
-import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter_controller.GoauldRingPanelEntity;
 import net.povstalec.sgjourney.common.init.BlockInit;
 import net.povstalec.sgjourney.common.init.MenuInit;
@@ -52,17 +52,17 @@ public abstract class RingPanelMenu extends InventoryMenu<GoauldRingPanelEntity>
 	
 	public long getTransportRange()
 	{
-		return Math.round(this.blockEntity.transporterCache.returnCachedOrDefault(AbstractTransporterEntity::maxTransportRange, 0D));
+		return Math.round(this.blockEntity.transporterReturn(Transporter::maxTransportRange, 0D));
 	}
 	
 	public long getEnergyReach()
 	{
-		return Math.round(this.blockEntity.transporterCache.returnCachedOrDefault(AbstractTransporterEntity::energyReach, 0D));
+		return Math.round(this.blockEntity.transporterReturn(Transporter::energyReach, 0D));
 	}
 	
 	public boolean allowInterdimensionalTransport()
 	{
-		return this.blockEntity.transporterCache.returnCachedOrDefault(AbstractTransporterEntity::allowInterdimensionalTransport, false);
+		return this.blockEntity.transporterReturn(Transporter::allowInterdimensionalTransport, false);
 	}
 	
 	public long maxEnergyTransfer()
@@ -70,9 +70,9 @@ public abstract class RingPanelMenu extends InventoryMenu<GoauldRingPanelEntity>
 		return this.blockEntity.maxEnergyTransfer();
 	}
 	
-	public int getMaxDistance()
+	public long getMaxDistance()
 	{
-		return this.blockEntity.getMaxConnectionDistance();
+		return Math.round(this.blockEntity.getMaxConnectionDistance());
 	}
 	
 	public TransporterControllerButton<?> getButtonAt(int index)
@@ -111,12 +111,12 @@ public abstract class RingPanelMenu extends InventoryMenu<GoauldRingPanelEntity>
 	
 	public Set<Integer> getNetworks()
 	{
-		return this.blockEntity.getTransporterNetworks();
+		return this.blockEntity.transporterReturnOrSupply(Transporter::getNetworks, this.blockEntity::getNetworks);
 	}
 	
 	public boolean hasNetworkRestrictions()
 	{
-		return this.blockEntity.transporterCache.returnCachedOrDefault(AbstractTransporterEntity::hasNetworkRestrictions, false);
+		return this.blockEntity.transporterReturn(Transporter::hasNetworkRestrictions, false);
 	}
 	
     @Override

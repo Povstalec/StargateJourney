@@ -1,7 +1,5 @@
 package net.povstalec.sgjourney.common.block_entities.transporter;
 
-import java.util.*;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -35,17 +33,20 @@ import net.povstalec.sgjourney.common.init.PacketHandlerInit;
 import net.povstalec.sgjourney.common.items.PowerCellItem;
 import net.povstalec.sgjourney.common.items.crystals.*;
 import net.povstalec.sgjourney.common.packets.ClientBoundSoundPackets;
-import net.povstalec.sgjourney.common.sgjourney.*;
+import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
+import net.povstalec.sgjourney.common.sgjourney.TransporterID;
+import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 import net.povstalec.sgjourney.common.sgjourney.memory_entry.MemoryEntry;
 import net.povstalec.sgjourney.common.sgjourney.memory_entry.TransporterConnectionEntry;
-import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.BlockEntityTransportRings;
 import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
+import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.SGJourneyBlockEntityTransportRings;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.*;
 
-public abstract class AbstractTransportRingsEntity<TR extends BlockEntityTransportRings<?>> extends AbstractTransporterEntity<TR> implements CrystalCache.Interface<AbstractTransportRingsEntity<?>>
+public abstract class AbstractTransportRingsEntity<TR extends SGJourneyBlockEntityTransportRings<?>> extends AbstractTransporterEntity<TR> implements CrystalCache.Interface<AbstractTransportRingsEntity<?>>
 {
 	public static final String EMPTY_SPACE = "empty_space";
 	public static final String TRANSPORT_HEIGHT = "transport_height";
@@ -278,7 +279,7 @@ public abstract class AbstractTransportRingsEntity<TR extends BlockEntityTranspo
 				maxTransportRange = TransporterConnection.estimateMaxRange(getTotalEnergyCapacity(), getTransferEfficiency());
 				energyReach = TransporterConnection.estimateMaxRange(getTotalEnergyStored(), getTransferEfficiency());
 				
-				controllerCache.markDirtyTwoWays();
+				transporterRun(transporter -> transporter.controllerCache().markDirtyTwoWays());
 				updateClient();
 				updateTransporter();
 			}
@@ -439,7 +440,7 @@ public abstract class AbstractTransportRingsEntity<TR extends BlockEntityTranspo
 	{
 		Set<Integer> networks = new TreeSet<>(this.networks);
 		networks.addAll(this.networksCrystalCache);
-		controllerCache.ifPresent(controller -> networks.addAll(controller.getNetworks()));
+		transporterRun(transporter -> transporter.controllerCache().ifPresent(controller -> networks.addAll(controller.getNetworks())));
 		
 		if(!networks.isEmpty())
 			return networks;
@@ -452,7 +453,7 @@ public abstract class AbstractTransportRingsEntity<TR extends BlockEntityTranspo
 	{
 		Set<Integer> networks = new TreeSet<>(this.networks);
 		networks.addAll(this.networksCrystalCache);
-		controllerCache.ifCached(controller -> networks.addAll(controller.getNetworks()));
+		transporterRun(transporter -> transporter.controllerCache().ifCached(controller -> networks.addAll(controller.getNetworks())));
 		
 		if(!networks.isEmpty())
 			return networks;

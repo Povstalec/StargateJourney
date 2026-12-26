@@ -6,18 +6,18 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 import net.povstalec.sgjourney.common.items.crystals.CommunicationCrystalItem;
 import net.povstalec.sgjourney.common.items.crystals.ControlCrystalItem;
 import net.povstalec.sgjourney.common.items.crystals.MaterializationCrystalItem;
 import net.povstalec.sgjourney.common.items.crystals.MemoryCrystalItem;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-public class TransporterControllerButton<T extends TransporterControllerEntity>
+public class TransporterControllerButton<T extends AbstractTransporterControllerEntity>
 {
 	public static final String STATE = "state";
 	public static final String STATUS = "status";
@@ -244,54 +244,54 @@ public class TransporterControllerButton<T extends TransporterControllerEntity>
 		return this;
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> defaultButton(T parent, int index, ButtonStatus status)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> defaultButton(T parent, int index, ButtonStatus status)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.DEFAULT, status).addStatusTooltip(status);
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> memoryButton(T parent, int index, ButtonStatus status)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> memoryButton(T parent, int index, ButtonStatus status)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.MEMORY, status).addStatusTooltip(status);
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> networkButton(T parent, int index, ButtonStatus status)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> networkButton(T parent, int index, ButtonStatus status)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.NETWORK, status).addStatusTooltip(status);
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> manualControlButton(T parent, int index, ButtonStatus status)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> manualControlButton(T parent, int index, ButtonStatus status)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.MANUAL, status).addStatusTooltip(status);
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> materializationButton(T parent, int index, ButtonStatus status)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> materializationButton(T parent, int index, ButtonStatus status)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.MATERIALIZATION, status).addStatusTooltip(status);
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> returnButton(T parent, int index)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> returnButton(T parent, int index)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.RETURN, ButtonStatus.ENABLED)
 				.setTooltip(Component.translatable("tooltip.sgjourney.ring_panel.button.return").withStyle(ChatFormatting.RED));
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> pageForwardButton(T parent, int index, int nextPage, boolean enabled)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> pageForwardButton(T parent, int index, int nextPage, boolean enabled)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.PAGE_FORWARD, enabled ? ButtonStatus.ENABLED : ButtonStatus.DISABLED)
 				.setTooltip(Component.translatable("tooltip.sgjourney.ring_panel.button.page_forward").append(Component.literal(" (" + nextPage + ')')).withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> pageBackButton(T parent, int index, int prevPage)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> pageBackButton(T parent, int index, int prevPage)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.PAGE_BACK, ButtonStatus.ENABLED).setTooltip(Component.translatable("tooltip.sgjourney.ring_panel.button.page_back").append(Component.literal(" (" + prevPage + ')')).withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 	
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> emptyEnterButton(T parent, int index)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> emptyEnterButton(T parent, int index)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.ENTER, ButtonStatus.DISABLED).setTooltip(Component.translatable("tooltip.sgjourney.ring_panel.button.start_transport"));
 	}
 		
-	public static <T extends TransporterControllerEntity> TransporterControllerButton<T> enterButton(T parent, int index, TransporterID encodedID)
+	public static <T extends AbstractTransporterControllerEntity> TransporterControllerButton<T> enterButton(T parent, int index, TransporterID encodedID)
 	{
 		return new TransporterControllerButton<>(parent, index, ButtonState.ENTER, ButtonStatus.ENABLED).setTooltip(Component.translatable("tooltip.sgjourney.ring_panel.button.start_transport")
 						.append(Component.literal(": ").append(encodedID.toComponent(false))).withStyle(ChatFormatting.DARK_AQUA)).setCloseScreen(true);

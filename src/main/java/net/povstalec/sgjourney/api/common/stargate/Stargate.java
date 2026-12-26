@@ -1,4 +1,4 @@
-package net.povstalec.sgjourney.api.stargate;
+package net.povstalec.sgjourney.api.common.stargate;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -332,12 +332,20 @@ public interface Stargate extends Comparable<Stargate>
 	 */
 	default void updateClient() {}
 	
+	/**
+	 * Creates a CompoundTag containing information to be delivered to the client-side
+	 * @return CompoundTag containing client update information
+	 */
 	@Nullable
 	default CompoundTag getClientUpdateTag()
 	{
 		return null;
 	}
 	
+	/**
+	 * Updates the client-side with information contained in the tag
+	 * @param tag CompoundTag containing client update information
+	 */
 	default void onClientUpdate(@Nullable CompoundTag tag) {}
 	
 	/**
@@ -369,7 +377,9 @@ public interface Stargate extends Comparable<Stargate>
 	 */
 	float checkStargateShieldingState();
 	
-	// Energy
+	//============================================================================================
+	//*******************************************Energy*******************************************
+	//============================================================================================
 	
 	/**
 	 * @return Stargate's Energy Storage

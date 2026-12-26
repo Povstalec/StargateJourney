@@ -3,24 +3,34 @@ package net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.goa
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
 import net.povstalec.sgjourney.common.block_entities.transporter.GoauldTransportRingsEntity;
-import net.povstalec.sgjourney.common.data.BlockEntityList;
 import net.povstalec.sgjourney.common.misc.Conversion;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
-import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.BlockEntityTransportRings;
 import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
+import net.povstalec.sgjourney.common.sgjourney.transporter.transport_rings.SGJourneyBlockEntityTransportRings;
 
 import javax.annotation.Nullable;
 
-public class GoauldBlockEntityTransportRings extends GoauldTransportRings implements BlockEntityTransportRings<GoauldTransportRingsEntity>
+public class GoauldBlockEntityTransportRings extends GoauldTransportRings implements SGJourneyBlockEntityTransportRings<GoauldTransportRingsEntity>
 {
+	// Transporter BlockEntity cache
+	protected boolean transporterCacheRequiresUpdate = true;
+	protected GoauldTransportRingsEntity transporterBlockEntity = null;
+	
 	protected BlockPos blockPos;
 	
 	public GoauldBlockEntityTransportRings(TransporterType<?> type, MinecraftServer server)
 	{
 		super(type, server);
+	}
+	
+	public GoauldBlockEntityTransportRings(TransporterType<?> type, MinecraftServer server, GoauldTransportRingsEntity transporter)
+	{
+		this(type, server);
+		
+		loadFromBlockEntity(transporter);
 	}
 	
 	@Override
@@ -29,11 +39,59 @@ public class GoauldBlockEntityTransportRings extends GoauldTransportRings implem
 		return this.blockPos;
 	}
 	
+	protected void cacheTransporterEntity(@Nullable GoauldTransportRingsEntity transporter)
+	{
+		this.transporterCacheRequiresUpdate = false;
+		this.transporterBlockEntity = transporter;
+	}
+	
+	public void invalidateCachedTransporterEntity()
+	{
+		if(!this.transporterCacheRequiresUpdate)
+		{
+			this.transporterCacheRequiresUpdate = true;
+			this.transporterBlockEntity = null;
+		}
+	}
+	
+	protected @Nullable GoauldTransportRingsEntity fetchTransporterEntity()
+	{
+		Level level = getLevel();
+		if(level != null && level.getBlockEntity(blockPos) instanceof GoauldTransportRingsEntity transporter)
+			return transporter;
+		
+		return null;
+	}
+	
+	@Nullable
+	public GoauldTransportRingsEntity getTransporterBlockEntity()
+	{
+		if(this.transporterCacheRequiresUpdate)
+			cacheTransporterEntity(fetchTransporterEntity());
+		
+		return this.transporterBlockEntity;
+	}
+	
+	@Override
+	public void onTransporterBlockEntityUnloaded()
+	{
+		if(getServer() != null)
+			invalidateCachedTransporterEntity();
+	}
+	
+	@Override
+	public void onTransporterBlockEntityRemoved()
+	{
+		if(getServer() != null)
+			invalidateCachedTransporterEntity();
+	}
+	
 	@Override
 	public void loadFromBlockEntity(AbstractTransporterEntity<?> transporterEntity)
 	{
 		this.transporterID = transporterEntity.getID();
 		
+		this.level = transporterEntity.getLevel();
 		this.dimension = transporterEntity.getLevel().dimension();
 		this.blockPos = transporterEntity.getBlockPos();
 		
@@ -47,32 +105,20 @@ public class GoauldBlockEntityTransportRings extends GoauldTransportRings implem
 		this.allowInterdimensionalTransport = transporterEntity.allowInterdimensionalTransport();
 	}
 	
-	@Nullable
-	public GoauldTransportRingsEntity getTransporterEntity(MinecraftServer server)
-	{
-		ServerLevel level = server.getLevel(dimension);
-		
-		if(level != null && level.getBlockEntity(blockPos) instanceof GoauldTransportRingsEntity transporter)
-			return transporter;
-		
-		return null;
-	}
-	
 	@Override
-	public void update()
+	public void updateFromBlockEntity(GoauldTransportRingsEntity transporter)
 	{
-		transporterRun(server, transporter ->
-		{
-			this.hasNetworkRestrictions = transporter.hasNetworkRestrictions();
-			this.networks = transporter.getCachedNetworks();
-			
-			this.transferEfficiency = transporter.getTransferEfficiency();
-			
-			this.allowInterdimensionalTransport = transporter.allowInterdimensionalTransport();
-		});
+		this.hasNetworkRestrictions = transporter.hasNetworkRestrictions();
+		// Retrieving cached ones here too because they're influenced by the Transporter Controller
+		this.networks = transporter.getCachedNetworks();
+		
+		this.transferEfficiency = transporter.getTransferEfficiency();
+		
+		this.allowInterdimensionalTransport = transporter.allowInterdimensionalTransport();
 		
 		// Make sure any changes are saved to the Block Entity List
-		updateBlockEntityList();
+		if(!transporter.getLevel().isClientSide())
+			updateBlockEntityList();
 	}
 	
 	//============================================================================================

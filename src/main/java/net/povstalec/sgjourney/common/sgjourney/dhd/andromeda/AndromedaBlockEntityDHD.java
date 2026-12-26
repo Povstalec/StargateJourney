@@ -51,5 +51,5 @@ public class AndromedaBlockEntityDHD extends AndromedaDHD implements SGJourneyBl
 	}
 	
 	@Override
-	public void updateFromBlockEntity(AndromedaDHDEntity stargateEntity) {}
+	public void updateFromBlockEntity(AndromedaDHDEntity dhdEntity) {}
 }

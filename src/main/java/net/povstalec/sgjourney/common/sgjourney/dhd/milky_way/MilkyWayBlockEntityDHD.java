@@ -45,5 +45,5 @@ public class MilkyWayBlockEntityDHD extends MilkyWayDHD implements SGJourneyBloc
 	}
 	
 	@Override
-	public void updateFromBlockEntity(MilkyWayDHDEntity stargateEntity) {}
+	public void updateFromBlockEntity(MilkyWayDHDEntity dhdEntity) {}
 }

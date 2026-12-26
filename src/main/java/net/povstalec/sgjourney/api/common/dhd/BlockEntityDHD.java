@@ -1,11 +1,11 @@
-package net.povstalec.sgjourney.api.dhd;
+package net.povstalec.sgjourney.api.common.dhd;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -31,9 +31,9 @@ public interface BlockEntityDHD<DHDEntity extends BlockEntity> extends DHD
 	
 	/**
 	 * Updates the DHD with info from a Block Entity, typically runs as a result of {@link BlockEntityDHD#update()} being run
-	 * @param stargateEntity The Block Entity to update the DHD with
+	 * @param dhdEntity The Block Entity to update the DHD with
 	 */
-	void updateFromBlockEntity(DHDEntity stargateEntity);
+	void updateFromBlockEntity(DHDEntity dhdEntity);
 	
 	/**
 	 * Updates this DHD, typically runs as a result of {@link DHDControlledStargate#update()} being run
