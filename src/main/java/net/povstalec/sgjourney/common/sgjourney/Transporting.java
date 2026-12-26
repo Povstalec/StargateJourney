@@ -14,12 +14,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.entity.PartEntity;
 import net.povstalec.sgjourney.common.advancements.TransporterTravelCriterion;
-import net.povstalec.sgjourney.common.events.custom.SGJourneyEvents;
-import net.povstalec.sgjourney.common.events.custom.TransporterEvent;
+import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
+import net.povstalec.sgjourney.api.common.events.transporter.TransporterEvent;
 import net.povstalec.sgjourney.common.init.StatisticsInit;
 import net.povstalec.sgjourney.common.init.TagInit;
 import net.povstalec.sgjourney.common.misc.CoordinateHelper;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
 
 import java.util.ArrayList;
 import java.util.List;

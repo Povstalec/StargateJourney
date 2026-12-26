@@ -23,8 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.povstalec.sgjourney.common.block_entities.tech.AbstractCrystallizerEntity;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
-import net.povstalec.sgjourney.common.config.CommonTechConfig;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 import net.povstalec.sgjourney.common.misc.ComponentHelper;
 import net.povstalec.sgjourney.common.misc.InventoryUtil;
 
@@ -91,8 +90,8 @@ public abstract class AbstractCrystallizerBlock extends HorizontalDirectionalBlo
 		
 		if(blockEntityTag != null)
 		{
-			if(blockEntityTag.contains(TransporterControllerEntity.ENERGY, Tag.TAG_LONG))
-				energy = blockEntityTag.getLong(TransporterControllerEntity.ENERGY);
+			if(blockEntityTag.contains(AbstractTransporterControllerEntity.ENERGY, Tag.TAG_LONG))
+				energy = blockEntityTag.getLong(AbstractTransporterControllerEntity.ENERGY);
 		}
 		
 		tooltipComponents.add(ComponentHelper.energy("tooltip.sgjourney.energy", energy, getEnergyCapacity()));

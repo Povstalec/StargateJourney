@@ -1,11 +1,10 @@
-package net.povstalec.sgjourney.api.transporter;
+package net.povstalec.sgjourney.api.common.transporter;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -13,10 +12,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.energy.IEnergyStorage;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.AbstractInterfaceEntity;
+import net.povstalec.sgjourney.common.capabilities.SGJourneyEnergy;
 import net.povstalec.sgjourney.common.data.Universe;
 import net.povstalec.sgjourney.common.misc.CoordinateHelper;
-import net.povstalec.sgjourney.common.sgjourney.*;
+import net.povstalec.sgjourney.common.sgjourney.AddressRegion;
+import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
+import net.povstalec.sgjourney.common.sgjourney.TransporterID;
+import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 import net.povstalec.sgjourney.common.sgjourney.info.TransporterIDFilterInfo;
 import net.povstalec.sgjourney.common.sgjourney.transporter.TransporterType;
 import org.jetbrains.annotations.NotNull;
@@ -27,6 +31,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Interface representing a Transporter capable of connecting to other Transporters
+ */
 public interface Transporter extends Comparable<Transporter>
 {
 	Capability<Transporter> TRANSPORTER_CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
@@ -60,7 +67,7 @@ public interface Transporter extends Comparable<Transporter>
 	 * @return Level the Transporter is currently located in, null if it's not located in any Level
 	 */
 	@Nullable
-	default ServerLevel getLevel()
+	default Level getLevel()
 	{
 		ResourceKey<Level> dimension = getDimension();
 		if(dimension == null)
@@ -119,6 +126,11 @@ public interface Transporter extends Comparable<Transporter>
 	 * @return Inner Radius of the Transporter or {@literal <= 0} if the Transporter doesn't have a real form
 	 */
 	double getInnerRadius();
+	
+	/**
+	 * @return True if this Transporter has network restrictions active
+	 */
+	boolean hasNetworkRestrictions();
 	
 	/**
 	 * @return Set of networks this Transporter is a part of
@@ -232,9 +244,31 @@ public interface Transporter extends Comparable<Transporter>
 	// Updating
 	
 	/**
-	 * Updates this Transporter
+	 * Updates this Transporter, typically used whenever the Transporter needs updating, like when a Transporter
+	 * is added to/removed from the Transporter Network and the Transporter priority list needs to be recalculated
 	 */
 	default void update() {}
+	
+	/**
+	 * Updates this Transporter's information on the client-side
+	 */
+	default void updateClient() {}
+	
+	/**
+	 * Creates a CompoundTag containing information to be delivered to the client-side
+	 * @return CompoundTag containing client update information
+	 */
+	@Nullable
+	default CompoundTag getClientUpdateTag()
+	{
+		return null;
+	}
+	
+	/**
+	 * Updates the client-side with information contained in the tag
+	 * @param tag CompoundTag containing client update information
+	 */
+	default void onClientUpdate(@Nullable CompoundTag tag) {}
 	
 	/**
 	 * Update all Tech Interfaces that are currently connected to the Transporter
@@ -257,27 +291,153 @@ public interface Transporter extends Comparable<Transporter>
 		return resetTransporter(feedback.withInfo(additionalInfo));
 	}
 	
-	// Energy
+	//============================================================================================
+	//*******************************************Energy*******************************************
+	//============================================================================================
+	
+	/**
+	 * @return Transporter's Energy Storage
+	 */
+	@Nullable
+	IEnergyStorage getEnergyStorage();
 	
 	/**
 	 * @return Energy currently stored in the Transporter's energy buffer
 	 */
-	long getEnergyStored();
+	default long getEnergyStored()
+	{
+		IEnergyStorage energyStorage = getEnergyStorage();
+		if(energyStorage == null)
+			return 0L;
+		
+		if(energyStorage instanceof SGJourneyEnergy sgJourneyEnergy)
+			return sgJourneyEnergy.getTrueEnergyStored();
+		else
+			return energyStorage.getEnergyStored();
+	}
 	
 	/**
 	 * @return Max amount of energy that can be stored in the Transporter's energy buffer
 	 */
-	long getEnergyCapacity();
+	default long getEnergyCapacity()
+	{
+		IEnergyStorage energyStorage = getEnergyStorage();
+		if(energyStorage == null)
+			return 0L;
+		
+		if(energyStorage instanceof SGJourneyEnergy sgJourneyEnergy)
+			return sgJourneyEnergy.getTrueMaxEnergyStored();
+		else
+			return energyStorage.getMaxEnergyStored();
+	}
 	
 	/**
-	 * Extracts energy from the Transporter's energy buffer (used mainly for drawing energy to establish a Transporter Connection)
+	 * Extracts energy from the Transporter's energy buffer (used mainly for drawing energy to establish the Transporter Connection)
 	 * @param energy Amount of energy to be depleted
 	 * @param simulate True if the depletion will only be simulated and the amount of energy in the Transporter's energy buffer will stay the same, if false, the energy is extracted from the energy buffer
 	 * @return Amount of energy that was actually depleted
 	 */
-	long extractEnergy(long energy, boolean simulate);
+	default long extractEnergy(long energy, boolean simulate)
+	{
+		IEnergyStorage energyStorage = getEnergyStorage();
+		if(energyStorage == null)
+			return 0L;
+		
+		if(energyStorage instanceof SGJourneyEnergy sgJourneyEnergy)
+			return sgJourneyEnergy.depleteEnergy(energy, simulate);
+		else
+			return energyStorage.extractEnergy(SGJourneyEnergy.regularEnergy(energy), simulate);
+	}
 	
-	// Transporter Connection
+	/**
+	 * Checks if the Transporter can extract the specified amount of energy
+	 * @param energyExtracted Amount of energy to be extracted
+	 * @return True if the Transporter can extract the specified amount of energy, otherwise false
+	 */
+	default boolean canExtract(long energyExtracted)
+	{
+		return extractEnergy(energyExtracted, true) >= energyExtracted;
+	}
+	
+	/**
+	 * Funnels energy into the Transporter's energy buffer
+	 * @param energy Amount of energy to receive
+	 * @param simulate True if the depletion will only be simulated and the amount of energy in the Transporter's energy buffer will stay the same, if false, the energy is received by the energy buffer
+	 * @return Amount of energy that was actually received
+	 */
+	default long receiveEnergy(long energy, boolean simulate)
+	{
+		IEnergyStorage energyStorage = getEnergyStorage();
+		if(energyStorage == null)
+			return 0L;
+		
+		if(energyStorage instanceof SGJourneyEnergy sgJourneyEnergy)
+			return sgJourneyEnergy.receiveLongEnergy(energy, simulate);
+		else
+			return energyStorage.receiveEnergy(SGJourneyEnergy.regularEnergy(energy), simulate);
+	}
+	
+	//============================================================================================
+	//******************************************Dialing*******************************************
+	//============================================================================================
+	
+	/**
+	 * Method to dial a Transporter ID that also allows the Transporter to do extra stuff before establishing a connection fully
+	 * @param otherID Transporter ID to dial
+	 * @return Feedback from dialing
+	 */
+	default TransporterInfo.FeedbackMessage indirectDialTransporter(TransporterID otherID)
+	{
+		return dialTransporter(otherID);
+	}
+	
+	/**
+	 * Method to dial a Transporter ID that doesn't allow the Transporter to do any extra stuff
+	 * @param otherID Transporter ID to dial
+	 * @return Feedback from dialing
+	 */
+	TransporterInfo.FeedbackMessage dialTransporter(TransporterID otherID);
+	
+	/**
+	 * Method to dial coordinates that also allows the Transporter to do extra stuff before establishing a connection fully
+	 * @param coords Coordinates to dial
+	 * @return Feedback from dialing
+	 */
+	default TransporterInfo.FeedbackMessage indirectDialTransporter(Vec3i coords)
+	{
+		return dialTransporter(coords);
+	}
+	
+	/**
+	 * Method to dial coordinates that doesn't allow the Transporter to do any extra stuff
+	 * @param coords Coordinates to dial
+	 * @return Feedback from dialing
+	 */
+	TransporterInfo.FeedbackMessage dialTransporter(Vec3i coords);
+	
+	/**
+	 * Disconnects the Transporter (respects connection, so if it is in progress, it will not end it)
+	 * @param feedback Feedback Message containing the reason for disconnecting the Transporter
+	 * @return Feedback with information regarding how this Transporter's disconnect attempt went
+	 */
+	TransporterInfo.FeedbackMessage disconnectTransporter(TransporterInfo.FeedbackMessage feedback);
+	
+	/**
+	 * Disconnects the Transporter regardless of what state the connection is in
+	 * @param feedback Feedback Message containing the reason for disconnecting the Transporter
+	 * @return Feedback with information regarding how this Transporter's disconnect attempt went
+	 */
+	TransporterInfo.FeedbackMessage bypassDisconnectTransporter(TransporterInfo.FeedbackMessage feedback);
+	
+	//============================================================================================
+	//***********************************Transporter Connection***********************************
+	//============================================================================================
+	
+	//TODO Javadoc
+	double maxTransportRange();
+	
+	//TODO Javadoc
+	double energyReach();
 	
 	//TODO Javadoc
 	int getTimeUntilTransport();
@@ -295,13 +455,10 @@ public interface Transporter extends Comparable<Transporter>
 	void connect(UUID connectionID);
 	
 	//TODO Javadoc
-	void disconnect();
-	
-	//TODO Javadoc
 	boolean isConnected();
 	
 	/**
-	 * @return True if this Stargate is currently obstructed, otherwise false
+	 * @return True if this Transporter is currently obstructed, otherwise false
 	 */
 	boolean isObstructed();
 	
@@ -324,12 +481,6 @@ public interface Transporter extends Comparable<Transporter>
 	
 	//TODO Javadoc
 	TransporterIDFilterInfo transporterIDFilterInfo();
-	
-	//TODO Javadoc
-	TransporterInfo.FeedbackMessage dialTransporter(TransporterID otherID);
-	
-	//TODO Javadoc
-	TransporterInfo.FeedbackMessage dialTransporter(Vec3i coords);
 	
 	//============================================================================================
 	//*************************************Saving and Loading*************************************

@@ -8,6 +8,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import net.povstalec.sgjourney.common.config.CommonStargateConfig;
 import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.data.Universe;
@@ -15,9 +18,6 @@ import net.povstalec.sgjourney.common.misc.AutoCache;
 import net.povstalec.sgjourney.common.misc.Conversion;
 import net.povstalec.sgjourney.common.misc.Trinary;
 import net.povstalec.sgjourney.common.sgjourney.*;
-import net.povstalec.sgjourney.api.dhd.DHD;
-import net.povstalec.sgjourney.api.stargate.DHDControlledStargate;
-import net.povstalec.sgjourney.api.stargate.Stargate;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -37,6 +37,7 @@ public abstract class SGJourneyStargate implements DHDControlledStargate
 	protected final StargateType<?> type;
 	@Nullable
 	protected final MinecraftServer server;
+	@Nullable
 	protected Level level = null;
 	
 	protected Address.Immutable id9ChevronAddress;
@@ -227,6 +228,8 @@ public abstract class SGJourneyStargate implements DHDControlledStargate
 			kawooshTime = tag.getInt(StargateConnection.KAWOOSH_TICKS);
 			openTime = tag.getInt(StargateConnection.OPEN_TIME);
 			timeSinceLastTraveler = tag.getInt(StargateConnection.TIME_SINCE_LAST_TRAVELER);
+			
+			timesOpened = tag.getInt(TIMES_OPENED);
 			
 			hasNetworkRestrictions = tag.getBoolean(NETWORK_RESTRICTIONS);
 			networks = new TreeSet<>(Arrays.stream(tag.getIntArray(NETWORKS)).boxed().toList());

@@ -45,5 +45,5 @@ public class ClassicBlockEntityDHD extends ClassicDHD implements SGJourneyBlockE
 	}
 	
 	@Override
-	public void updateFromBlockEntity(ClassicDHDEntity stargateEntity) {}
+	public void updateFromBlockEntity(ClassicDHDEntity dhdEntity) {}
 }

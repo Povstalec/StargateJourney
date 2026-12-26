@@ -4,24 +4,46 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.transporter.BlockEntityTransporter;
+import net.povstalec.sgjourney.api.common.transporter.ControlledTransporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter_controller.TransporterController;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.AbstractInterfaceEntity;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
+import net.povstalec.sgjourney.common.capabilities.SGJourneyEnergy;
 import net.povstalec.sgjourney.common.data.BlockEntityList;
 import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
 import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 import net.povstalec.sgjourney.common.sgjourney.Transporting;
 import net.povstalec.sgjourney.common.sgjourney.info.TransporterIDFilterInfo;
-import net.povstalec.sgjourney.api.transporter.BlockEntityTransporter;
-import net.povstalec.sgjourney.api.transporter.Transporter;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-public interface SGJourneyBlockEntityTransporter<TransporterEntity extends AbstractTransporterEntity<?>> extends BlockEntityTransporter<TransporterEntity>
+public interface SGJourneyBlockEntityTransporter<TransporterEntity extends AbstractTransporterEntity<?>> extends BlockEntityTransporter<TransporterEntity>, ControlledTransporter
 {
+	// Stuff for handling Block Entities
+	
 	void loadFromBlockEntity(AbstractTransporterEntity<?> transporterEntity);
+	
+	// Updating
+	
+	@Override
+	default void updateTransporterController(TransporterController transporterController)
+	{
+		transporterRun(transporter -> transporter.updateTransporterController(transporterController));
+	}
+	
+	@Override
+	default void update()
+	{
+		BlockEntityTransporter.super.update();
+		ControlledTransporter.super.update();
+	}
+	
+	
 	
 	@Override
 	default @Nullable Vec3 getPosition()
@@ -29,14 +51,14 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 		return getBlockPos().getCenter();
 	}
 	
-	
-	
 	@Override
 	@Nullable
 	default Vec3 transportPos()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.transportPos().getCenter(), null);
+		return transporterReturn(transporter -> transporter.transportPos().getCenter(), null);
 	}
+	
+	// Updating
 	
 	default void updateBlockEntityList()
 	{
@@ -44,9 +66,18 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 	}
 	
 	@Override
+	default void updateClient()
+	{
+		transporterRun(stargate ->
+		{
+			stargate.updateClient();
+		});
+	}
+	
+	@Override
 	default void updateInterfaceBlocks(@Nullable AbstractInterfaceEntity.InterfaceType type, @Nullable String eventName, Object... objects)
 	{
-		transporterRun(getServer(), transporterEntity ->
+		transporterRun(transporterEntity ->
 		{
 			if(type == null)
 				transporterEntity.updateInterfaceBlocks(eventName, objects);
@@ -69,7 +100,7 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 	@Override
 	default TransporterInfo.FeedbackMessage resetTransporter(TransporterInfo.FeedbackMessage feedback)
 	{
-		TransporterEntity transporterEntity = getTransporterEntity(getServer());
+		TransporterEntity transporterEntity = getTransporterBlockEntity();
 		
 		if(transporterEntity != null)
 			return transporterEntity.resetTransporter(feedback);
@@ -80,39 +111,21 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 	}
 	
 	@Override
-	default long getEnergyStored()
-	{
-		return transporterReturn(getServer(), transporter -> transporter.energyStorage.getTrueEnergyStored(), 0L);
-	}
-	
-	@Override
-	default long getEnergyCapacity()
-	{
-		return transporterReturn(getServer(), transporter -> transporter.energyStorage.getTrueMaxEnergyStored(), 0L);
-	}
-	
-	@Override
-	default long extractEnergy(long energy, boolean simulate)
-	{
-		return transporterReturn(getServer(), transporter -> transporter.energyStorage.depleteEnergy(energy, simulate), 0L);
-	}
-	
-	@Override
 	default int getTimeUntilTransport()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.getTimeUntilTransport(), 0);
+		return transporterReturn(transporter -> transporter.getTimeUntilTransport(), 0);
 	}
 	
 	@Override
 	default List<Entity> entitiesToTransport()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.entitiesToTransport(), ImmutableList.of());
+		return transporterReturn(transporter -> transporter.entitiesToTransport(), ImmutableList.of());
 	}
 	
 	@Override
 	default boolean checkValidity()
 	{
-		TransporterEntity transporter = getTransporterEntity(getServer());
+		TransporterEntity transporter = getTransporterBlockEntity();
 		
 		if(transporter == null)
 		{
@@ -132,41 +145,102 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 		return true;
 	}
 	
+	//============================================================================================
+	//*******************************************Energy*******************************************
+	//============================================================================================
+	
+	@Override
+	default SGJourneyEnergy getEnergyStorage()
+	{
+		return transporterReturn(stargate -> stargate.energyStorage, null);
+	}
+	
+	@Override
+	default long getEnergyStored()
+	{
+		return transporterReturn(transporter -> transporter.energyStorage.getTrueEnergyStored(), 0L);
+	}
+	
+	@Override
+	default long getEnergyCapacity()
+	{
+		return transporterReturn(transporter -> transporter.energyStorage.getTrueMaxEnergyStored(), 0L);
+	}
+	
+	@Override
+	default long extractEnergy(long energy, boolean simulate)
+	{
+		return transporterReturn(transporter -> transporter.energyStorage.depleteEnergy(energy, simulate), 0L);
+	}
+	
+	@Override
+	default long receiveEnergy(long energy, boolean simulate)
+	{
+		return transporterReturn(transporter -> transporter.energyStorage.receiveLongEnergy(energy, simulate), 0L);
+	}
+	
+	//============================================================================================
+	//***********************************Transporter Connection***********************************
+	//============================================================================================
+	
+	@Override
+	default double maxTransportRange()
+	{
+		return transporterReturn(transporter -> transporter.maxTransportRange(), 0D);
+	}
+	
+	@Override
+	default double energyReach()
+	{
+		return transporterReturn(transporter -> transporter.energyReach(), 0D);
+	}
+	
 	@Override
 	default boolean transportTravelers(TransporterConnection connection, Transporter receivingTransporter, List<Entity> travelers)
 	{
-		return transporterReturn(getServer(), transporter -> Transporting.transportTravelers(getServer(), connection, this, receivingTransporter, travelers), false);
+		return transporterReturn(transporter -> Transporting.transportTravelers(getServer(), connection, this, receivingTransporter, travelers), false);
 		
 	}
 	
 	@Override
 	default void connect(UUID connectionID)
 	{
-		transporterRun(getServer(), transporter -> transporter.connectTransporter(connectionID));
-	}
-	
-	@Override
-	default void disconnect()
-	{
-		transporterRun(getServer(), transporter -> transporter.disconnectTransporter(TransporterInfo.Feedback.CONNECTION_ENDED_BY_DISCONNECT));
+		transporterRun(transporter -> transporter.connectTransporter(connectionID));
 	}
 	
 	@Override
 	default boolean isConnected()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.isConnected(), false);
+		return transporterReturn(transporter -> transporter.isConnected(), false);
 	}
 	
 	@Override
 	default boolean isObstructed()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.isObstructed(), false);
+		return transporterReturn(transporter -> transporter.isObstructed(), false);
 	}
 	
 	@Override
 	default void updateTicks(int transportTicks, int connectionTime)
 	{
-		transporterRun(getServer(), transporter -> transporter.updateTicks(transportTicks, connectionTime));
+		transporterRun(transporter -> transporter.updateTicks(transportTicks, connectionTime));
+	}
+	
+	@Override
+	default TransporterInfo.FeedbackMessage disconnectTransporter(TransporterInfo.FeedbackMessage feedback)
+	{
+		return transporterReturnOrSupply(transporter -> transporter.disconnectTransporter(feedback), BlockEntityTransporter::noTransporterBlockEntity);
+	}
+	
+	@Override
+	default TransporterInfo.FeedbackMessage bypassDisconnectTransporter(TransporterInfo.FeedbackMessage feedback)
+	{
+		return transporterReturnOrSupply(transporter -> transporter.bypassDisconnectTransporter(feedback), BlockEntityTransporter::noTransporterBlockEntity);
+	}
+	
+	default TransporterInfo.FeedbackMessage controllerDisconnectTransporter(TransporterController transporterController, TransporterInfo.FeedbackMessage feedback)
+	{
+		return transporterReturnOrSupply(transporter -> transporter.controllerDisconnectTransporter(transporterController, feedback), BlockEntityTransporter::noTransporterBlockEntity);
 	}
 	
 	//============================================================================================
@@ -176,6 +250,6 @@ public interface SGJourneyBlockEntityTransporter<TransporterEntity extends Abstr
 	@Override
 	default TransporterIDFilterInfo transporterIDFilterInfo()
 	{
-		return transporterReturn(getServer(), transporter -> transporter.transporterIDFilterInfo(), new TransporterIDFilterInfo());
+		return transporterReturn(transporter -> transporter.transporterIDFilterInfo(), new TransporterIDFilterInfo());
 	}
 }

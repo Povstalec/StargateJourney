@@ -14,18 +14,24 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.common.world.ForgeChunkManager;
 import net.povstalec.sgjourney.StargateJourney;
-import net.povstalec.sgjourney.api.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter.BlockEntityTransporter;
+import net.povstalec.sgjourney.api.common.transporter.ControlledTransporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter_controller.BlockEntityTransporterController;
+import net.povstalec.sgjourney.api.common.transporter_controller.TransporterController;
 import net.povstalec.sgjourney.common.block_entities.ProtectedBlockEntity;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
 import net.povstalec.sgjourney.common.block_entities.tech.EnergySlotBlockEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.AdvancedCrystalInterfaceEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.BasicInterfaceEntity;
 import net.povstalec.sgjourney.common.block_entities.tech_interface.CrystalInterfaceEntity;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
 import net.povstalec.sgjourney.common.blocks.tech_interface.AbstractInterfaceBlock;
 import net.povstalec.sgjourney.common.compatibility.cctweaked.SGJourneyPeripheralWrapper;
 import net.povstalec.sgjourney.common.compatibility.cctweaked.peripherals.TransporterPeripheral;
@@ -46,9 +52,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTransporter<?>> extends EnergySlotBlockEntity implements StructureGenEntity,
-		Nameable, TransporterIDFilterInfo.Interface, ProtectedBlockEntity, PDAStatus, AutoCache.IReceiver<TransporterControllerEntity, AbstractTransporterEntity<?>>
+public abstract class AbstractTransporterEntity<TR extends SGJourneyBlockEntityTransporter<?>> extends EnergySlotBlockEntity implements StructureGenEntity,
+		Nameable, TransporterIDFilterInfo.Interface, ProtectedBlockEntity, PDAStatus
 {
+	public static final String TRANSPORTER = "transporter";
 	public static final String TRANSPORTER_ID = TransporterID.TRANSPORTER_ID;
 	public static final String CUSTOM_NAME = "CustomName";
 	
@@ -59,7 +66,11 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	
 	public static final long MIN_CONTROLLER_SEARCH_DISTANCE = 64;
 	
-	private final TransporterType<T> transporterType;
+	private final TransporterType<TR> transporterType;
+	
+	protected boolean transporterCacheRequiresUpdate = true;
+	@Nullable
+	protected TR transporter = null;
 	
 	protected StructureGenEntity.Step generationStep = Step.GENERATED;
 	
@@ -80,13 +91,12 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	@Nullable
 	protected Vec3i controllerRelativePos = null;
 	protected long controllerSearchDistance = MIN_CONTROLLER_SEARCH_DISTANCE;
-	public final AutoCache.Controller<TransporterControllerEntity, AbstractTransporterEntity<?>> controllerCache = new AutoCache.Controller<>(this);
 	
 	protected TransporterIDFilterInfo transporterIDFilterInfo = new TransporterIDFilterInfo();
 	
 	protected boolean isProtected = false;
 	
-	public AbstractTransporterEntity(BlockEntityType<?> blockEntityType, TransporterType<T> transporterType, BlockPos pos, BlockState state, int defaultNetwork)
+	public AbstractTransporterEntity(BlockEntityType<?> blockEntityType, TransporterType<TR> transporterType, BlockPos pos, BlockState state, int defaultNetwork)
 	{
 		super(blockEntityType, pos, state);
 		this.transporterType = transporterType;
@@ -99,14 +109,11 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	{
 		if(level.isClientSide())
 		{
-			// Anything goes, DHD is responsible for taking care of everything on client
-			controllerCache.setRevalidate(() -> true);
-			controllerCache.setFetch(controllerCache::getCached);
+			// Cache a Transporter that's gonna be used for as long as this AbstractTransporterEntity exists on the client
+			cacheTransporter(fetchTransporter());
 		}
 		else
 		{
-			setupServerAutoCache();
-			
 			checkTransporter();
 			
 			if(generationStep == Step.READY)
@@ -170,6 +177,13 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		tag.putByte(RESTRICT_NETWORK, restrictNetwork.value);
 		tag.putIntArray(NETWORKS, networks.stream().toList());
 		
+		transporterRun(transporter ->
+		{
+			CompoundTag transporterUpdateTag = transporter.getClientUpdateTag();
+			if(transporterUpdateTag != null)
+				tag.put(TRANSPORTER, transporterUpdateTag);
+		});
+		
 		return tag;
 	}
 	
@@ -189,49 +203,81 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		
 		restrictNetwork = Trinary.fromInt(tag.getByte(RESTRICT_NETWORK));
 		networks = new TreeSet<>(Arrays.stream(tag.getIntArray(NETWORKS)).boxed().toList());
-	}
-	
-	@Override
-	public AutoCache.Controller<TransporterControllerEntity, AbstractTransporterEntity<?>> controllerCache()
-	{
-		return controllerCache;
-	}
-	
-	public void setupServerAutoCache()
-	{
-		controllerCache.setRevalidate(() ->
-		{
-			if(controllerRelativePos == null)
-				return false;
-			
-			BlockPos controllerPos = CoordinateHelper.Relative.getOffsetPos(getDirection(), getBlockPos(), controllerRelativePos);
-			if(controllerPos != null && level.getBlockEntity(controllerPos) instanceof TransporterControllerEntity controller)
-				return controllerCache.getCached() == controller && CoordinateHelper.Relative.distanceSqr(controllerPos, getBlockPos()) <= controller.getMaxConnectionDistanceSqr(); // Check if the DHD at the saved pos is the same DHD
-			
-			return false;
-		});
-		controllerCache.setFetch(() -> LocatorHelper.getNearestBlockEntityOfClass(TransporterControllerEntity.class, level, worldPosition, controllerSearchDistance,
-				controller -> !controller.transporterCache.isCached()));
 		
-		controllerCache.setOnChanged((oldController, newController) ->
-		{
-			if(newController != null)
-			{
-				controllerRelativePos = CoordinateHelper.Relative.getRelativeOffset(getDirection(), getBlockPos(), newController.getBlockPos());
-				controllerSearchDistance = Math.round(Math.sqrt(CoordinateHelper.Relative.distanceSqr(newController.getBlockPos(), getBlockPos())));
-				// Transporter will search at a distance equal to the distance of the last Controller it was connected to (or 64 if there was no Controller connected to it previously)
-				if(controllerSearchDistance < MIN_CONTROLLER_SEARCH_DISTANCE)
-					controllerSearchDistance = MIN_CONTROLLER_SEARCH_DISTANCE; // Make sure the distance is at least 64
-			}
-			else
-				controllerRelativePos = null;
-			
-			updateTransporter();
-			updateClient();
-		});
+		transporterRun(transporter -> transporter.onClientUpdate(tag.contains(TRANSPORTER) ? tag.getCompound(TRANSPORTER) : null));
 	}
 	
-	public final TransporterType<T> getTransporterType()
+	public void updateTransporterController(TransporterController transporterController)
+	{
+		transporterRun(transporterController::updateFromTransporter);
+	}
+	
+	//============================================================================================
+	//********************************************Info********************************************
+	//============================================================================================
+	
+	public void setupAutoCache(AutoCache.Controller<TransporterController, ControlledTransporter> controllerCache)
+	{
+		// Client
+		if(level.isClientSide())
+		{
+			// Anything goes, Transporter Controller is responsible for taking care of everything on client
+			controllerCache.setRevalidate(() -> true);
+			controllerCache.setFetch(controllerCache::getCached);
+		}
+		// Server
+		else
+		{
+			controllerCache.setRevalidate(() ->
+			{
+				if(controllerRelativePos == null)
+					return false;
+				
+				BlockPos dhdPos = CoordinateHelper.Relative.getOffsetPos(getDirection(), getBlockPos(), controllerRelativePos);
+				if(dhdPos != null)
+				{
+					BlockEntity blockEntity = level.getBlockEntity(dhdPos);
+					if(blockEntity != null && blockEntity.getCapability(TransporterController.TRANSPORTER_CONTROLLER_CAPABILITY).isPresent())
+					{
+						TransporterController transporterController = blockEntity.getCapability(TransporterController.TRANSPORTER_CONTROLLER_CAPABILITY).resolve().get();
+						if(controllerCache.getCached() == transporterController)
+							return true;
+						// Cache the new instance of Transporter Controller we found at the position of the Controller we were previously connected to
+						else if((!transporterController.receiverCache().isCached() || transporterController.receiverCache().getCached() instanceof BlockEntityTransporter<?> blockEntityTransporter && blockEntityTransporter.getBlockPos().equals(this.getBlockPos())) &&
+							CoordinateHelper.Relative.distanceSqr(dhdPos, getBlockPos()) <= transporterController.getMaxConnectionDistanceSqr())
+						{
+							controllerCache.setTwoWays(transporterController);
+							return true;
+						}
+					}
+				}
+				
+				// No valid Transporter Controller, we need to fetch a new one
+				return false;
+			});
+			controllerCache.setFetch(() -> LocatorHelper.getNearestCapability(TransporterController.TRANSPORTER_CONTROLLER_CAPABILITY, level, worldPosition, controllerSearchDistance,
+				dhd -> !dhd.receiverCache().isCached()));
+			
+			controllerCache.setOnChanged((oldController, newController) ->
+			{
+				if(newController instanceof BlockEntityTransporterController<?> blockEntityTransporterController)
+				{
+					controllerRelativePos = CoordinateHelper.Relative.getRelativeOffset(getDirection(), getBlockPos(), blockEntityTransporterController.getBlockPos());
+					controllerSearchDistance = Math.round(Math.sqrt(CoordinateHelper.Relative.distanceSqr(blockEntityTransporterController.getBlockPos(), getBlockPos())));
+					// Transporter will search at a distance equal to the distance of the last Controller it was connected to (or 64 if there was no Controller connected to it previously)
+					if(controllerSearchDistance < MIN_CONTROLLER_SEARCH_DISTANCE)
+						controllerSearchDistance = MIN_CONTROLLER_SEARCH_DISTANCE; // Make sure the distance is at least 64
+				}
+				else
+					controllerRelativePos = null;
+				
+				updateTransporter();
+				updateClient();
+			});
+		}
+	}
+	
+	public final TransporterType<TR> getTransporterType()
 	{
 		return transporterType;
 	}
@@ -253,12 +299,15 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		if(!transporterID.isValid() || BlockEntityList.get(level).containsTransporter(transporterID))
 			setID(BlockEntityList.get(level).generateTransporterID(level.getRandom()));
 		
-		TransporterNetwork.get(level).addTransporterEntity(this);
+		cacheTransporter(BlockEntityList.get(level).addTransporter(this));
+		TransporterNetwork.get(level).addTransporter(transporter);
 		setChanged();
 	}
 	
-	public void removeTransporterFromNetwork()
+	public void removeTransporter()
 	{
+		transporterRun(transporter -> transporter.bypassDisconnectTransporter(TransporterInfo.Feedback.TRANSPORTER_DESTROYED.withInfo()));
+		transporterRun(transporter -> transporter.controllerCache().clearTwoWays());
 		TransporterNetwork.get(level).removeTransporter(this.transporterID);
 	}
 	
@@ -269,10 +318,9 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		
 		status.add(Component.translatable("info.sgjourney.transporter_id").append(": ").withStyle(ChatFormatting.DARK_AQUA).append(this.transporterID.toComponent(true)));
 		status.add(Component.translatable("info.sgjourney.add_to_network").append(": " + (generationStep == Step.GENERATED)).withStyle(ChatFormatting.YELLOW));
-		if(controllerCache.isPresent())
-			status.add(Component.translatable("info.sgjourney.transporter_controller_connected").append(Component.literal(": ").append(ComponentHelper.coordinate(controllerCache.get().getBlockPos()))).withStyle(ChatFormatting.GOLD));
-		else
-			status.add(Component.translatable("info.sgjourney.no_transporter_controller_connected").withStyle(ChatFormatting.GOLD));
+		controllerRun(transporterController -> status.add(Component.translatable("info.sgjourney.transporter_controller_connected").append(Component.literal(": ").append(ComponentHelper.coordinate(transporterController.getPosition()))).withStyle(ChatFormatting.GOLD)),
+			// Else
+			() -> status.add(Component.translatable("info.sgjourney.no_transporter_controller_connected").withStyle(ChatFormatting.GOLD)));
 		status.add(Component.translatable("info.sgjourney.network_restrictions").append(": " + hasNetworkRestrictions()).withStyle(ChatFormatting.AQUA));
 		status.add(Component.translatable("info.sgjourney.networks").append(": " + getNetworks()));
 		
@@ -313,7 +361,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	public Set<Integer> getNetworks()
 	{
 		Set<Integer> networks = new TreeSet<>(this.networks);
-		controllerCache.ifPresent(controller -> networks.addAll(controller.getNetworks()));
+		transporterRun(transporter -> transporter.controllerCache().ifPresent(controller -> networks.addAll(controller.getNetworks())));
 		
 		if(!networks.isEmpty())
 			return networks;
@@ -324,7 +372,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	public Set<Integer> getCachedNetworks()
 	{
 		Set<Integer> networks = new TreeSet<>(this.networks);
-		controllerCache.ifCached(controller -> networks.addAll(controller.getNetworks()));
+		transporterRun(transporter -> transporter.controllerCache().ifCached(controller -> networks.addAll(controller.getNetworks())));
 		
 		if(!networks.isEmpty())
 			return networks;
@@ -407,7 +455,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	{
 		if(!level.isClientSide())
 		{
-			setRecentFeedback(transporterSupply(transporter -> transporter.dialTransporter(otherID), () -> noTransporter().withInfo()));
+			setRecentFeedback(transporterReturnOrSupply(transporter -> transporter.dialTransporter(otherID), () -> noTransporter().withInfo()));
 			onDialAttempt(this.recentFeedback, otherID);
 		}
 		return this.recentFeedback;
@@ -417,7 +465,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	{
 		if(!level.isClientSide())
 		{
-			setRecentFeedback(transporterSupply(transporter -> transporter.dialTransporter(coords), () -> noTransporter().withInfo()));
+			setRecentFeedback(transporterReturnOrSupply(transporter -> transporter.dialTransporter(coords), () -> noTransporter().withInfo()));
 			onDialAttempt(this.recentFeedback, coords);
 		}
 		return this.recentFeedback;
@@ -451,17 +499,22 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		}
 	}
 	
-	public TransporterInfo.FeedbackMessage disconnectTransporter(TransporterInfo.Feedback feedback)
+	public TransporterInfo.FeedbackMessage controllerDisconnectTransporter(TransporterController transporterController, TransporterInfo.FeedbackMessage feedback)
+	{
+		return disconnectTransporter(feedback);
+	}
+	
+	public TransporterInfo.FeedbackMessage disconnectTransporter(TransporterInfo.FeedbackMessage feedback)
 	{
 		//TODO Extra checks for disconnect?
 		
 		return bypassDisconnectTransporter(feedback);
 	}
 	
-	public TransporterInfo.FeedbackMessage bypassDisconnectTransporter(TransporterInfo.Feedback feedback)
+	public TransporterInfo.FeedbackMessage bypassDisconnectTransporter(TransporterInfo.FeedbackMessage feedback)
 	{
 		if(connectionID != null)
-			TransporterNetwork.get(level).terminateConnection(this.connectionID, feedback);
+			TransporterNetwork.get(level).terminateConnection(this.connectionID, feedback.feedback());
 		return resetTransporter(feedback);
 	}
 	
@@ -531,7 +584,7 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		if(level.isClientSide())
 			return;
 		
-		TransporterNetwork.get(level).updateTransporterEntity(this);
+		TransporterNetwork.get(level).updateTransporterEntityInNetwork(this);
 	}
 	
 	public TransporterInfo.FeedbackMessage resetTransporter(TransporterInfo.FeedbackMessage feedback)
@@ -658,24 +711,55 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 	//**********************************************Transporter***********************************************
 	//========================================================================================================
 	
-	@Nullable
-	public Transporter getTransporter()
+	protected void cacheTransporter(TR transporter)
 	{
-		//TODO Maybe start caching it?
-		return TransporterNetwork.get(level).getTransporter(this.transporterID);
+		this.transporterCacheRequiresUpdate = false;
+		this.transporter = transporter;
 	}
 	
-	private void transporterRun(Consumer<Transporter> consumer)
+	/**
+	 * On Client-side: Constructs a new instance of SGJourneyBlockEntityStargate and returns it.
+	 * On Server-side: Fetches a Stargate with the same Address as this BlockEntity and desired class from the Stargate Network and returns is, returns null if it doesn't find one.
+	 * @return Stargate, if there is a Stargate with the same Address and desired class in the Stargate Network, or null if there isn't one
+	 */
+	@Nullable
+	protected abstract TR fetchTransporter();
+	
+	@Nullable
+	public TR getTransporter()
 	{
-		Transporter transporter = getTransporter();
+		// Level is null, let's not return anything
+		if(level == null)
+			return null;
+		
+		// Don't fetch Transporter from the Transporter Network on the client-side
+		if(!level.isClientSide() && transporterCacheRequiresUpdate && BlockEntityList.isReady(level))
+			cacheTransporter(fetchTransporter());
+		
+		return transporter;
+	}
+	
+	public void transporterRun(Consumer<TR> consumer)
+	{
+		TR transporter = getTransporter();
 		
 		if(transporter != null)
 			consumer.accept(transporter);
 	}
 	
-	private <R> R transporterReturn(Function<Transporter, R> consumer, @Nullable R defaultValue)
+	public void transporterRun(Consumer<TR> consumer, Runnable defaultAction)
 	{
-		Transporter transporter = getTransporter();
+		TR transporter = getTransporter();
+		
+		if(transporter != null)
+			consumer.accept(transporter);
+		else
+			defaultAction.run();
+	}
+	
+	public <R> R transporterReturn(Function<TR, R> consumer, @Nullable R defaultValue)
+	{
+		TR transporter = getTransporter();
 		
 		if(transporter != null)
 			return consumer.apply(transporter);
@@ -683,14 +767,62 @@ public abstract class AbstractTransporterEntity<T extends SGJourneyBlockEntityTr
 		return defaultValue;
 	}
 	
-	private <R> R transporterSupply(Function<Transporter, R> consumer, Supplier<R> defaultSupplier)
+	public <R> R transporterReturnOrSupply(Function<TR, R> consumer, Supplier<R> supplier)
 	{
-		Transporter transporter = getTransporter();
+		TR transporter = getTransporter();
 		
 		if(transporter != null)
 			return consumer.apply(transporter);
 		
-		return defaultSupplier.get();
+		return supplier.get();
+	}
+	
+	public boolean hasController()
+	{
+		return transporterReturn(stargate -> stargate.controllerCache().isPresent(), false);
+	}
+	
+	public void controllerRun(Consumer<TransporterController> consumer)
+	{
+		transporterRun(transporter -> transporter.controllerCache().ifPresent(consumer));
+	}
+	
+	public void controllerRun(Consumer<TransporterController> consumer, Runnable defaultAction)
+	{
+		transporterRun(transporter -> transporter.controllerCache().ifPresentOrElse(consumer, defaultAction), defaultAction);
+	}
+	
+	public <T> T controllerReturn(Function<TransporterController, T> function, @Nullable T defaultValue)
+	{
+		return transporterReturn(transporter -> transporter.controllerCache().returnCachedOrDefault(function, defaultValue), defaultValue);
+	}
+	
+	public <T> T controllerReturnOrSupply(Function<TransporterController, T> function, @NotNull Supplier<T> supplier)
+	{
+		return transporterReturnOrSupply(transporter -> transporter.controllerCache().returnCachedOrSupplyDefault(function, supplier), supplier);
+	}
+	
+	//============================================================================================
+	//****************************************Capabilities****************************************
+	//============================================================================================
+	
+	protected LazyOptional<Transporter> getTransporterCapability()
+	{
+		TR transporter = getTransporter();
+		
+		if(transporter == null)
+			return LazyOptional.empty();
+		
+		return LazyOptional.of(() -> transporter);
+	}
+	
+	@Override
+	public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, Direction side)
+	{
+		if(capability == Transporter.TRANSPORTER_CAPABILITY || capability == ControlledTransporter.CONTROLLED_TRANSPORTER_CAPABILITY)
+			return getTransporterCapability().cast();
+		
+		return super.getCapability(capability, side);
 	}
 	
 	@Override

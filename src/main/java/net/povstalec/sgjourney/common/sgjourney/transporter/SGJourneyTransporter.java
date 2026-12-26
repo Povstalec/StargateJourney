@@ -6,17 +6,21 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.povstalec.sgjourney.api.common.transporter.ControlledTransporter;
+import net.povstalec.sgjourney.api.common.transporter.Transporter;
+import net.povstalec.sgjourney.api.common.transporter_controller.TransporterController;
+import net.povstalec.sgjourney.common.misc.AutoCache;
 import net.povstalec.sgjourney.common.misc.Conversion;
 import net.povstalec.sgjourney.common.sgjourney.*;
-import net.povstalec.sgjourney.api.transporter.Transporter;
 
 import javax.annotation.Nullable;
 import java.util.*;
 
-public abstract class SGJourneyTransporter implements Transporter
+public abstract class SGJourneyTransporter implements ControlledTransporter
 {
 	public static final String ALLOW_INTERDIMENSIONAL_TRANSPORT = "interdimensional_transport";
 	public static final String TRANSFER_EFFICIENCY = "transfer_efficiency";
@@ -26,7 +30,10 @@ public abstract class SGJourneyTransporter implements Transporter
 	public static final Vec3 RIGHT = new Vec3(0, 0, 1);
 	
 	protected final TransporterType<?> type;
+	@Nullable
 	protected final MinecraftServer server;
+	@Nullable
+	protected Level level = null;
 	
 	protected TransporterID transporterID;
 	protected ResourceKey<Level> dimension;
@@ -41,7 +48,9 @@ public abstract class SGJourneyTransporter implements Transporter
 	@Nullable
 	protected Component name;
 	
-	public SGJourneyTransporter(TransporterType<?> type, MinecraftServer server)
+	public final AutoCache.Controller<TransporterController, ControlledTransporter> controllerCache = new AutoCache.Controller<>(this);
+	
+	public SGJourneyTransporter(TransporterType<?> type, @Nullable MinecraftServer server)
 	{
 		this.type = type;
 		this.server = server;
@@ -54,7 +63,7 @@ public abstract class SGJourneyTransporter implements Transporter
 	}
 	
 	@Override
-	public MinecraftServer getServer()
+	public @Nullable MinecraftServer getServer()
 	{
 		return this.server;
 	}
@@ -72,9 +81,36 @@ public abstract class SGJourneyTransporter implements Transporter
 	}
 	
 	@Override
+	public Level getLevel()
+	{
+		if(this.level == null)
+		{
+			ResourceKey<Level> dimension = getDimension();
+			if(dimension == null)
+				return null;
+			
+			return getServer().getLevel(dimension);
+		}
+		
+		return this.level;
+	}
+	
+	@Override
+	public AutoCache.Controller<TransporterController, ControlledTransporter> controllerCache()
+	{
+		return controllerCache;
+	}
+	
+	@Override
 	public Set<Integer> getNetworks()
 	{
 		return this.networks;
+	}
+	
+	@Override
+	public boolean hasNetworkRestrictions()
+	{
+		return this.hasNetworkRestrictions;
 	}
 	
 	@Override
@@ -93,6 +129,28 @@ public abstract class SGJourneyTransporter implements Transporter
 		return name != null ? name : Component.empty();
 	}
 	
+	@Nullable
+	public CompoundTag getClientUpdateTag()
+	{
+		CompoundTag tag = new CompoundTag();
+		
+		tag.putBoolean(NETWORK_RESTRICTIONS, hasNetworkRestrictions);
+		if(!networks.isEmpty())
+			tag.putIntArray(NETWORKS, networks.stream().toList());
+		
+		return tag;
+	}
+	
+	@Override
+	public void onClientUpdate(@Nullable CompoundTag tag)
+	{
+		if(tag != null)
+		{
+			hasNetworkRestrictions = tag.getBoolean(NETWORK_RESTRICTIONS);
+			networks = new TreeSet<>(Arrays.stream(tag.getIntArray(NETWORKS)).boxed().toList());
+		}
+	}
+	
 	@Override
 	public boolean receiveTraveler(TransporterConnection connection, Transporter sendingTransporter, Entity traveler, Vec3 relativePosition, Vec3 relativeMomentum, Vec3 relativeLookAngle)
 	{
@@ -100,7 +158,7 @@ public abstract class SGJourneyTransporter implements Transporter
 		Vec3 destinationMomentum = fromTransporterCoords(relativeMomentum, false);
 		Vec3 destinationLookAngle = fromTransporterCoords(relativeLookAngle, false);
 		
-		return Transporting.receiveTraveler(connection, getLevel(), sendingTransporter, this, traveler, destinationPosition, destinationMomentum, destinationLookAngle);
+		return Transporting.receiveTraveler(connection, (ServerLevel) getLevel(), sendingTransporter, this, traveler, destinationPosition, destinationMomentum, destinationLookAngle);
 	}
 	
 	@Override
@@ -137,7 +195,7 @@ public abstract class SGJourneyTransporter implements Transporter
 	}
 	
 	//============================================================================================
-	//**********************************Additional functionality**********************************
+	//******************************************Dialing*******************************************
 	//============================================================================================
 	
 	@Override

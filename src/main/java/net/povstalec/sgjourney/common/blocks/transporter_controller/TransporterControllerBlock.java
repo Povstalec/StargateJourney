@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 import net.povstalec.sgjourney.common.blocks.ProtectedBlock;
 import net.povstalec.sgjourney.common.misc.ComponentHelper;
 import net.povstalec.sgjourney.common.misc.InventoryUtil;
@@ -60,8 +60,8 @@ public abstract class TransporterControllerBlock extends HorizontalDirectionalBl
 		{
 			BlockEntity blockEntity = level.getBlockEntity(pos);
 			
-			if(blockEntity instanceof TransporterControllerEntity transporterController)
-				transporterController.transporterCache.clearTwoWays();
+			if(blockEntity instanceof AbstractTransporterControllerEntity<?> transporterController)
+				transporterController.removeController();
 		}
 		
 		super.onRemove(oldState, level, pos, newState, isMoving);
@@ -98,14 +98,14 @@ public abstract class TransporterControllerBlock extends HorizontalDirectionalBl
 		
 		if(blockEntityTag != null)
 		{
-			if(blockEntityTag.contains(TransporterControllerEntity.ENERGY, Tag.TAG_LONG))
-				energy = blockEntityTag.getLong(TransporterControllerEntity.ENERGY);
+			if(blockEntityTag.contains(AbstractTransporterControllerEntity.ENERGY, Tag.TAG_LONG))
+				energy = blockEntityTag.getLong(AbstractTransporterControllerEntity.ENERGY);
 		}
 		
 		tooltipComponents.add(ComponentHelper.energy("tooltip.sgjourney.energy_buffer", energy));
 		
-		if(blockEntityTag != null && blockEntityTag.contains(TransporterControllerEntity.GENERATION_STEP, Tag.TAG_BYTE)
-				&& StructureGenEntity.Step.SETUP == StructureGenEntity.Step.fromByte(blockEntityTag.getByte(TransporterControllerEntity.GENERATION_STEP)))
+		if(blockEntityTag != null && blockEntityTag.contains(AbstractTransporterControllerEntity.GENERATION_STEP, Tag.TAG_BYTE)
+				&& StructureGenEntity.Step.SETUP == StructureGenEntity.Step.fromByte(blockEntityTag.getByte(AbstractTransporterControllerEntity.GENERATION_STEP)))
 			tooltipComponents.add(Component.translatable("tooltip.sgjourney.generates_inside_structure").withStyle(ChatFormatting.YELLOW));
 		
 		super.appendHoverText(stack, getter, tooltipComponents, isAdvanced);

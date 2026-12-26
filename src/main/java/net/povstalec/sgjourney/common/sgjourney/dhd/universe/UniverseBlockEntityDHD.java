@@ -45,5 +45,5 @@ public class UniverseBlockEntityDHD extends UniverseDHD implements SGJourneyBloc
 	}
 	
 	@Override
-	public void updateFromBlockEntity(UniverseDHDEntity stargateEntity) {}
+	public void updateFromBlockEntity(UniverseDHDEntity dhdEntity) {}
 }
