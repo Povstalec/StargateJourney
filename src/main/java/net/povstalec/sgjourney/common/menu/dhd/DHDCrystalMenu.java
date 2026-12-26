@@ -8,6 +8,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.SlotItemHandler;
+import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
+import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import net.povstalec.sgjourney.common.block_entities.dhd.*;
 import net.povstalec.sgjourney.common.init.BlockInit;
 import net.povstalec.sgjourney.common.init.MenuInit;
@@ -16,8 +18,6 @@ import net.povstalec.sgjourney.common.items.ZeroPointModule;
 import net.povstalec.sgjourney.common.items.energy_cores.IEnergyCore;
 import net.povstalec.sgjourney.common.menu.InventoryMenu;
 import net.povstalec.sgjourney.common.sgjourney.dhd.SGJourneyBlockEntityDHD;
-import net.povstalec.sgjourney.api.common.stargate.DHDControlledStargate;
-import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -113,7 +113,7 @@ public abstract class DHDCrystalMenu<T extends CrystalDHDEntity<? extends SGJour
 	
 	public Set<Integer> getNetworks()
 	{
-		return this.blockEntity.stargateReturn(Stargate::getNetworks, this.blockEntity.getNetworks());
+		return this.blockEntity.stargateReturnOrSupply(Stargate::getNetworks, this.blockEntity::getNetworks);
 	}
 	
 	public boolean hasNetworkRestrictions()

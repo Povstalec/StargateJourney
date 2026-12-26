@@ -45,5 +45,5 @@ public class PegasusBlockEntityDHD extends PegasusDHD implements SGJourneyBlockE
 	}
 	
 	@Override
-	public void updateFromBlockEntity(PegasusDHDEntity stargateEntity) {}
+	public void updateFromBlockEntity(PegasusDHDEntity dhdEntity) {}
 }

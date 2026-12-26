@@ -3,12 +3,12 @@ package net.povstalec.sgjourney.api.common.stargate;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.povstalec.sgjourney.api.common.dhd.DHD;
 import net.povstalec.sgjourney.common.block_entities.stargate.AbstractStargateEntity;
 import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.misc.AutoCache;
 import net.povstalec.sgjourney.common.sgjourney.Dialing;
 import net.povstalec.sgjourney.common.sgjourney.StargateInfo;
-import net.povstalec.sgjourney.api.common.dhd.DHD;
 import net.povstalec.sgjourney.common.sgjourney.stargate.SGJourneyBlockEntityStargate;
 
 import javax.annotation.Nullable;
@@ -96,7 +96,7 @@ public interface DHDControlledStargate extends Stargate, AutoCache.IReceiver<DHD
 	}
 	
 	/**
-	 * {@link Stargate#indirectEngageSymbol(int, boolean, StargateInfo.ChevronSound) Disconnects the Stargate} using a DHD
+	 * {@link Stargate#disconnectStargate(StargateInfo.FeedbackMessage) Disconnects the Stargate} using a DHD
 	 * @param dhd DHD that's being used to disconnect the Stargate
 	 * @param feedback Feedback Message containing the reason for disconnecting the Stargate
 	 * @return Feedback with information regarding how this Stargate's disconnect attempt went

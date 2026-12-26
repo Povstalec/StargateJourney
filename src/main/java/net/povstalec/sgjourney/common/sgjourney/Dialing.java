@@ -5,10 +5,10 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
 import net.povstalec.sgjourney.api.common.stargate.Stargate;
 import net.povstalec.sgjourney.api.common.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
@@ -17,7 +17,6 @@ import net.povstalec.sgjourney.common.data.StargateNetwork;
 import net.povstalec.sgjourney.common.data.StargateNetworkSettings;
 import net.povstalec.sgjourney.common.data.TransporterNetwork;
 import net.povstalec.sgjourney.common.data.Universe;
-import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
 
 import java.util.List;
 import java.util.Objects;
@@ -268,7 +267,7 @@ public class Dialing
 		if(SGJourneyEvents.onTransporterDialCoords(server, dialingTransporter, coords))
 			return TransporterInfo.Feedback.NONE.withInfo();
 		
-		ServerLevel level = dialingTransporter.getLevel();
+		Level level = dialingTransporter.getLevel();
 		if(level == null)
 		{
 			StargateJourney.LOGGER.error("Dialing Transporter is not located in any dimension");

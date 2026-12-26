@@ -1,6 +1,7 @@
 package net.povstalec.sgjourney.api.common.dhd;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -95,6 +96,27 @@ public interface DHD extends AutoCache.IController<DHD, DHDControlledStargate>
 	 * Updates this DHD, typically runs as a result of {@link DHDControlledStargate#update()} being run
 	 */
 	default void update() {}
+	
+	/**
+	 * Updates this DHD's information on the client-side
+	 */
+	default void updateClient() {}
+	
+	/**
+	 * Creates a CompoundTag containing information to be delivered to the client-side
+	 * @return CompoundTag containing client update information
+	 */
+	@Nullable
+	default CompoundTag getClientUpdateTag()
+	{
+		return null;
+	}
+	
+	/**
+	 * Updates the client-side with information contained in the tag
+	 * @param tag CompoundTag containing client update information
+	 */
+	default void onClientUpdate(@Nullable CompoundTag tag) {}
 	
 	/**
 	 * Updates this DHD with information from the Stargate it's connected to

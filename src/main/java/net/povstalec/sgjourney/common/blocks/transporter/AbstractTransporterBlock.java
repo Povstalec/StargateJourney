@@ -21,7 +21,6 @@ import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTranspo
 import net.povstalec.sgjourney.common.blocks.ProtectedBlock;
 import net.povstalec.sgjourney.common.misc.ComponentHelper;
 import net.povstalec.sgjourney.common.misc.InventoryUtil;
-import net.povstalec.sgjourney.common.sgjourney.TransporterInfo;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -46,11 +45,7 @@ public abstract class AbstractTransporterBlock extends BaseEntityBlock implement
             BlockEntity entity = level.getBlockEntity(pos);
             
             if(entity instanceof AbstractTransporterEntity<?> transporterEntity)
-			{
-				transporterEntity.bypassDisconnectTransporter(TransporterInfo.Feedback.TRANSPORTER_DESTROYED);
-				transporterEntity.controllerCache.clearTwoWays();
-				transporterEntity.removeTransporterFromNetwork();
-			}
+				transporterEntity.removeTransporter();
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }

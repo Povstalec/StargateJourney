@@ -1195,7 +1195,9 @@
 	
 	"message.sgjourney.ring_panel.error.transport_rings_busy": "Transport Rings Busy",
 	"message.sgjourney.ring_panel.error.not_enough_energy": "Ring Panel does not have enough energy",
-	"message.sgjourney.ring_panel.error.not_connected_to_stargate": "Ring Panel is not connected to Transport Rings",
+	"message.sgjourney.ring_panel.error.not_connected_to_transport_rings": "Ring Panel is not connected to Transport Rings",
+	
+	"message.sgjourney.transporter_controller.error.not_connected_to_transporter": "Controller is not connected to Transporter",
 	
 	"message.sgjourney.syringe.got_ancient_gene": "You now have the Ancient Gene",
 	"message.sgjourney.syringe.has_ancient_gene": "You already have the Ancient Gene",

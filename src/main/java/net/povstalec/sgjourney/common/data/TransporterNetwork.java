@@ -7,11 +7,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.povstalec.sgjourney.StargateJourney;
+import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
 import net.povstalec.sgjourney.api.common.transporter.Transporter;
 import net.povstalec.sgjourney.common.block_entities.transporter.AbstractTransporterEntity;
 import net.povstalec.sgjourney.common.capabilities.SGJourneyEnergy;
 import net.povstalec.sgjourney.common.config.StargateJourneyConfig;
-import net.povstalec.sgjourney.api.common.events.SGJourneyEvents;
 import net.povstalec.sgjourney.common.sgjourney.AddressRegion;
 import net.povstalec.sgjourney.common.sgjourney.TransporterConnection;
 import net.povstalec.sgjourney.common.sgjourney.TransporterID;
@@ -277,12 +277,17 @@ public final class TransporterNetwork extends SavedData
 		return transportersInRegion.remove(transporter);
 	}
 	
-	public void updateTransporterEntity(AbstractTransporterEntity<?> transporterEntity)
+	public void updateTransporterInNetwork(@NotNull Transporter transporter)
+	{
+		transporter.update();
+	}
+	
+	public void updateTransporterEntityInNetwork(AbstractTransporterEntity<?> transporterEntity)
 	{
 		Transporter transporter = getTransporter(transporterEntity.getID());
 		
 		if(transporter != null)
-			transporter.update();
+			updateTransporterInNetwork(transporter);
 	}
 	
 	public int getTransporterCount()
@@ -295,6 +300,15 @@ public final class TransporterNetwork extends SavedData
 	{
 		if(BlockEntityList.isReady(server))
 			return BlockEntityList.get(server).getTransporter(transporterID);
+		
+		return null;
+	}
+	
+	@Nullable
+	public <T extends Transporter> T getTransporter(Class<T> clazz, TransporterID transporterID)
+	{
+		if(BlockEntityList.isReady(server))
+			return BlockEntityList.get(server).getTransporter(clazz, transporterID);
 		
 		return null;
 	}

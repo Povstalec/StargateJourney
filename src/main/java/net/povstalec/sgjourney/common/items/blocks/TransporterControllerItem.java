@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.povstalec.sgjourney.common.block_entities.StructureGenEntity;
-import net.povstalec.sgjourney.common.block_entities.transporter_controller.TransporterControllerEntity;
+import net.povstalec.sgjourney.common.block_entities.transporter_controller.AbstractTransporterControllerEntity;
 
 import javax.annotation.Nullable;
 
@@ -60,7 +60,7 @@ public class TransporterControllerItem extends BlockItem
 		else
 		{
 			BlockEntity baseEntity = level.getBlockEntity(pos);
-			if(baseEntity instanceof TransporterControllerEntity controller)
+			if(baseEntity instanceof AbstractTransporterControllerEntity controller)
 				controller.generateAdditional(StructureGenEntity.Step.READY);
 		}
 			
@@ -69,12 +69,12 @@ public class TransporterControllerItem extends BlockItem
 	
 	private static boolean setupBlockEntity(Level level, BlockEntity baseEntity, CompoundTag info)
 	{
-		if(baseEntity instanceof TransporterControllerEntity controller)
+		if(baseEntity instanceof AbstractTransporterControllerEntity controller)
 		{
 			StructureGenEntity.Step generationStep;
 			
-			if(info.contains(TransporterControllerEntity.GENERATION_STEP, CompoundTag.TAG_BYTE))
-				generationStep = StructureGenEntity.Step.fromByte(info.getByte(TransporterControllerEntity.GENERATION_STEP));
+			if(info.contains(AbstractTransporterControllerEntity.GENERATION_STEP, CompoundTag.TAG_BYTE))
+				generationStep = StructureGenEntity.Step.fromByte(info.getByte(AbstractTransporterControllerEntity.GENERATION_STEP));
 			else
 				generationStep = StructureGenEntity.Step.GENERATED;
 			

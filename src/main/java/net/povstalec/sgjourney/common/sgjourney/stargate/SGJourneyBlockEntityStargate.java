@@ -223,7 +223,9 @@ public interface SGJourneyBlockEntityStargate<StargateEntity extends AbstractSta
 		return stargateReturn(stargate -> stargate instanceof IrisStargateEntity<?> irisStargate ? irisStargate.irisInfo().checkIrisState() : 0F, 0F);
 	}
 	
-	// Energy
+	//============================================================================================
+	//*******************************************Energy*******************************************
+	//============================================================================================
 	
 	@Override
 	default SGJourneyEnergy getEnergyStorage()
